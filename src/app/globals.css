@@ -182,40 +182,63 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .filters { display: flex; width: fit-content; gap: 3px; padding: 4px; background: var(--muted); border: 1px solid var(--border); border-radius: 11px; }
 .filters button { color: var(--secondary); font-size: 13px; font-weight: 700; padding: 6px 12px; border-radius: 7px; white-space: nowrap; }
 .filters button[aria-pressed="true"] { background: var(--card); color: var(--foreground); box-shadow: 0 1px 4px #20143814; }
-.tool-grid { --tool-column-gap: 20px; display: grid; gap: clamp(20px, 2.6vw, 34px); }
-.tool-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--tool-column-gap); }
-.tool-row-single { grid-template-columns: minmax(0, 1fr); justify-items: center; }
-.tool-row-single .tool-card { width: 100%; }
+.tool-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(12px, 2.1vw, 24px); }
 .tool-card {
-  position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: clamp(8px, 1.6vw, 21px);
+  grid-template-rows: auto 1fr;
   min-width: 0;
-  min-height: 238px;
-  padding: 30px clamp(20px, 2.8vw, 37px);
+  padding: 8px;
   border: 1px solid var(--border);
-  border-radius: 22px;
-  background: linear-gradient(110deg, var(--card) 48%, color-mix(in srgb, var(--card) 72%, var(--art-wash)));
-  box-shadow: 0 4px 14px #210c4210;
+  border-radius: 20px;
+  background: var(--card);
+  box-shadow: 0 4px 16px #210c420a;
 }
 .tool-card:hover, .tool-card:focus-visible { border-color: var(--art-ink); }
-.tool-card .tool-artwork { margin-right: 10px; }
+.tool-card-visual {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  min-height: 126px;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--art-ink) 15%, var(--art-wash));
+  border-radius: 13px;
+  background:
+    radial-gradient(ellipse at 48% 108%, color-mix(in srgb, var(--art-ink) 20%, var(--art-wash)), transparent 62%),
+    linear-gradient(115deg, color-mix(in srgb, var(--art-wash) 58%, var(--card)), var(--art-wash));
+}
+.tool-card-visual::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(color-mix(in srgb, var(--art-ink) 33%, transparent) 1px, transparent 1px) 0 0 / 14px 14px;
+  mask-image: radial-gradient(ellipse, transparent 27%, #000 80%);
+}
+.tool-card-visual::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: min(61%, 225px);
+  height: 68%;
+  border: 1px solid color-mix(in srgb, var(--art-ink) 23%, transparent);
+  border-radius: 50%;
+  rotate: -13deg;
+}
 .tool-card-arrow {
   position: absolute;
   display: grid;
   place-items: center;
-  top: 12px;
-  right: 12px;
-  width: 30px;
-  height: 30px;
-  border: 1px solid var(--border);
+  top: 10px;
+  right: 10px;
+  width: 32px;
+  height: 32px;
+  border: 1px solid color-mix(in srgb, var(--art-ink) 20%, var(--border));
   border-radius: 50%;
   background: var(--card);
   color: var(--art-ink);
 }
-.tool-card:hover .tool-card-arrow, .tool-card:focus-visible .tool-card-arrow { background: var(--art-wash); border-color: var(--art-ink); }
+.tool-card:hover .tool-card-arrow, .tool-card:focus-visible .tool-card-arrow { background: var(--art-ink); color: var(--card); }
 .tool-icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 11px; }
 .tool-icon.violet { background: var(--violet-bg); color: var(--violet-ink); }
 .tool-icon.blue { background: var(--blue-bg); color: var(--blue-ink); }
@@ -260,32 +283,24 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   background: var(--art-ink);
   box-shadow: 0 4px 10px #1b123319;
 }
-.tool-card h3 { font-size: clamp(1.17rem, 2.35vw, 1.67rem); font-weight: 800; letter-spacing: -.045em; line-height: 1.16; }
-.tool-card p { margin-top: 10px; max-width: 43ch; font-size: 15px; line-height: 1.65; color: var(--secondary); }
-@media (min-width: 601px) {
-  .tool-grid { --column-offset: clamp(10px, 1.32vw, 19px); }
-  .tool-row:not(.tool-row-single) .tool-card:first-child { margin-bottom: var(--column-offset); }
-  .tool-row:not(.tool-row-single) .tool-card:last-child { margin-top: var(--column-offset); }
-  .tool-row-single .tool-card {
-    width: calc((100% - var(--tool-column-gap)) / 2);
-    translate: clamp(-54px, -4vw, -24px) 0;
-  }
-  .tool-row-featured { margin-top: calc(var(--column-offset) * -.8); }
-}
+.tool-card-copy { min-width: 0; padding: 17px 20px 20px; }
+.tool-card h3 { font-size: clamp(1.03rem, 2.1vw, 1.57rem); font-weight: 800; letter-spacing: -.033em; line-height: 1.18; }
+.tool-card p { margin-top: 8px; max-width: 52ch; font-size: 15px; line-height: 1.6; color: var(--secondary); }
 @media (max-width: 740px) {
-  .tool-card { min-height: 192px; padding: 19px; gap: 10px; border-radius: 17px; }
-  .tool-card .tool-artwork { width: 79px; height: 78px; margin-right: 3px; }
+  .tool-card { padding: 6px; border-radius: 16px; }
+  .tool-card-visual { min-height: 104px; border-radius: 10px; }
+  .tool-card-copy { padding: 13px 12px 15px; }
+  .tool-card .tool-artwork { width: 79px; height: 78px; }
   .tool-card .tool-artwork-sheet { width: 65px; height: 65px; }
   .tool-card .tool-artwork-badge { width: 32px; height: 32px; right: 1px; bottom: 3px; }
   .tool-card .tool-artwork-badge svg { width: 17px; }
-  .tool-card-arrow { width: 25px; height: 25px; top: 8px; right: 8px; }
+  .tool-card-arrow { width: 25px; height: 25px; top: 6px; right: 6px; }
   .tool-card-arrow svg { width: 14px; }
 }
 @media (max-width: 600px) {
-  .tool-grid, .tool-row { gap: 14px; }
-  .tool-row { grid-template-columns: minmax(0, 1fr); }
-  .tool-card { min-height: 178px; }
-  .tool-card p { font-size: 14px; }
+  .tool-card-visual { min-height: 86px; }
+  .tool-card-copy { padding: 11px 7px 13px; overflow-wrap: anywhere; }
+  .tool-card p { font-size: 13px; line-height: 1.55; }
 }
 .privacy-section { background: var(--hero); border-top: 1px solid var(--border); }
 .privacy-layout { min-height: 146px; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding-block: 24px; }
