@@ -3,6 +3,7 @@
 import type { ComponentType } from "react";
 import type { ToolId } from "./catalog";
 import { ImageSettings } from "./image/options";
+import { ConvertSettings } from "./image/convert-settings";
 import { ExtractSettings, SplitSettings } from "./pdf/page-settings";
 import { ReorderSettings } from "./pdf/reorder-settings";
 import { createPdfPageWorker } from "./pdf/create-worker";
@@ -42,4 +43,5 @@ export const workspaces: Record<ToolId, Workspace> = {
   "reorder-pdf": { input: "pdf", Settings: ReorderSettings, createWorker: createPdfPageWorker },
   "compress-image": { input: "image", Settings: CompressionSettings, createWorker: createImageWorker },
   "resize-image": { input: "image", Settings: ResizeSettings, createWorker: createImageWorker },
+  "convert-image": { input: "image", Settings: ConvertSettings, createWorker: createImageWorker },
 };

@@ -41,6 +41,13 @@ export const tools = {
     description: "Resize an image to specific dimensions or fit it beneath a target file size.",
     action: "Resize image",
   },
+  "convert-image": {
+    name: "Convert Image",
+    category: "Image",
+    tone: "violet",
+    description: "Convert a PNG, JPEG, or WebP image to a different format at its original dimensions.",
+    action: "Convert image",
+  },
 } as const;
 
 export type ToolId = keyof typeof tools;

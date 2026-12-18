@@ -1,16 +1,11 @@
 import { imageFormats, scaledDimensions, validDimensions, type ImageOptions, type ProcessResult, type Progress } from "../processing";
+import { decodeImage, encodeImage } from "./codec";
 
 export async function processImage(file: File, options: ImageOptions, progress: Progress): Promise<ProcessResult> {
-  if (typeof OffscreenCanvas === "undefined" || typeof createImageBitmap === "undefined") {
-    throw new Error("Image processing requires a browser with worker canvas support.");
-  }
   progress(10, "Reading image");
-  const bitmap = await createImageBitmap(file).catch(() => {
-    throw new Error("This image could not be opened. Choose a valid JPEG, PNG, or WebP.");
-  });
+  const { bitmap } = await decodeImage(file);
   let canvas: OffscreenCanvas | undefined;
   try {
-    if (!validDimensions(bitmap.width, bitmap.height)) throw new Error("The source image exceeds the supported pixel limits.");
     let width = options.mode === "dimensions" ? options.width : bitmap.width;
     let height = options.mode === "dimensions" ? options.height : bitmap.height;
     if (!validDimensions(width, height)) throw new Error("Enter dimensions within the supported pixel limits.");
@@ -30,15 +25,11 @@ export async function processImage(file: File, options: ImageOptions, progress: 
       context.imageSmoothingQuality = "high";
       context.drawImage(bitmap, 0, 0, width, height);
     };
-    const encode = async (quality: number) => {
-      const blob = await surface.convertToBlob({ type: options.format, quality });
-      if (blob.type !== options.format) throw new Error("This output format is unavailable in your browser. Choose another format.");
-      return blob;
-    };
+    const encode = (quality: number) => encodeImage(surface, options.format, quality);
 
     progress(35, "Encoding image");
     draw();
-    let blob = await encode(options.mode === "quality" ? options.quality : 0.92);
+    let blob = await encode("quality" in options ? options.quality : 0.92);
     if (options.mode === "target") {
       const target = options.bytes;
       if (!Number.isSafeInteger(target) || target <= 0) throw new Error("Enter a valid target file size.");
@@ -77,7 +68,7 @@ export async function processImage(file: File, options: ImageOptions, progress: 
     }
 
     progress(95, "Preparing download");
-    const suffix = options.mode === "quality" ? "compressed" : "resized";
+    const suffix = { quality: "compressed", convert: "converted", dimensions: "resized", target: "resized" }[options.mode];
     const stem = file.name.replace(/\.[^.]+$/, "") || "image";
     return { blob, name: `${stem}-${suffix}.${imageFormats[options.format].ext}`, width, height };
   } finally {

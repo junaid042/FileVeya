@@ -1,7 +1,7 @@
 export type ImageFormat = "image/jpeg" | "image/webp" | "image/png";
 
 export type ImageOptions =
-  | { mode: "quality"; quality: number; format: ImageFormat }
+  | { mode: "quality" | "convert"; quality: number; format: ImageFormat }
   | { mode: "dimensions"; width: number; height: number; format: ImageFormat }
   | { mode: "target"; bytes: number; format: ImageFormat };
 

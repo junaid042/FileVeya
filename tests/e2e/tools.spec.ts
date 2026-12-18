@@ -125,3 +125,15 @@ test("shows a recoverable error for a corrupt image", async ({ page }) => {
   await page.getByRole("button", { name: "Compress image" }).click();
   await expect(page.getByRole("link", { name: "Download" })).toBeVisible();
 });
+
+test("converts a PNG to JPEG without changing its dimensions", async ({ page }) => {
+  await page.goto("/tools/convert-image/");
+  await page.getByLabel("Image file", { exact: true }).setInputFiles(await imageFixture(page));
+  await page.getByLabel("Output format").selectOption("image/jpeg");
+  await page.getByRole("button", { name: "Convert image" }).click();
+  const file = await download(page);
+  expect(file.name).toBe("photo-converted.jpg");
+  expect(Array.from(file.bytes.subarray(0, 3))).toEqual([255, 216, 255]);
+  await expect(page.locator(".result img")).toHaveJSProperty("naturalWidth", 480);
+  await expect(page.locator(".result img")).toHaveJSProperty("naturalHeight", 320);
+});

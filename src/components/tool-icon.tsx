@@ -1,7 +1,7 @@
-import { Combine, FileOutput, ListOrdered, Minimize2, Scan, Scissors } from "lucide-react";
+import { Combine, FileOutput, ListOrdered, Minimize2, Repeat2, Scan, Scissors } from "lucide-react";
 import { tools, type ToolId } from "@/tools/catalog";
 
-const icons = { "merge-pdf": Combine, "split-pdf": Scissors, "extract-pdf": FileOutput, "reorder-pdf": ListOrdered, "compress-image": Minimize2, "resize-image": Scan };
+const icons = { "merge-pdf": Combine, "split-pdf": Scissors, "extract-pdf": FileOutput, "reorder-pdf": ListOrdered, "compress-image": Minimize2, "resize-image": Scan, "convert-image": Repeat2 };
 
 export function ToolIcon({ id }: { id: ToolId }) {
   const Icon = icons[id];

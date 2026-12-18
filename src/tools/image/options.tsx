@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { imageFormats, validDimensions, type ImageFormat, type ImageOptions } from "../processing";
+import { validDimensions, type ImageFormat, type ImageOptions } from "../processing";
+import { FormatField, QualityField } from "./fields";
 
 export function ImageSettings({ compress, dimensions, disabled, onSubmit }: {
   compress: boolean;
@@ -44,16 +45,9 @@ export function ImageSettings({ compress, dimensions, disabled, onSubmit }: {
       <fieldset disabled={disabled}>
         <legend>Output settings</legend>
         <div className="settings-grid">
-          <label>Output format
-            <select value={format} onChange={(event) => setFormat(event.target.value as ImageFormat)}>
-              {Object.entries(imageFormats).filter(([value]) => !compress || value !== "image/png").map(([value, details]) =>
-                <option key={value} value={value}>{details.label}</option>)}
-            </select>
-          </label>
+          <FormatField format={format} onChange={setFormat} lossyOnly={compress} />
           {compress ? (
-            <label className="quality-label"><span>Quality <output>{quality}%</output></span>
-              <input type="range" min="1" max="100" value={quality} onChange={(event) => setQuality(Number(event.target.value))} />
-            </label>
+            <QualityField quality={quality} onChange={setQuality} />
           ) : (
             <label>Resize by
               <select value={mode} onChange={(event) => { setError(""); setMode(event.target.value as typeof mode); }}>
