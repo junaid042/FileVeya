@@ -14,6 +14,22 @@ export async function copyPdfPages(target: PDFDocument, source: PDFDocument, ind
   for (const page of await target.copyPages(source, indices)) target.addPage(page);
 }
 
+export async function reorderPdfPages(document: PDFDocument, indices: number[]) {
+  const { PDFName, PDFPageLeaf } = await import("pdf-lib");
+  const pages = document.getPages();
+  const inheritedKeys = PDFPageLeaf.InheritableEntries.map((key) => PDFName.of(key));
+  for (const { node } of pages) {
+    // Preserve values from the old page tree before moving the original page references.
+    for (const key of inheritedKeys) {
+      if (node.has(key)) continue;
+      const value = node.getInheritableAttribute(key);
+      if (value) node.set(key, value);
+    }
+  }
+  for (let index = pages.length - 1; index >= 0; index--) document.removePage(index);
+  for (const index of indices) document.addPage(pages[index]);
+}
+
 export async function serializePdf(document: PDFDocument) {
   const bytes = await document.save({ addDefaultPage: false });
   return bytes.buffer instanceof ArrayBuffer
