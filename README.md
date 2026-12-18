@@ -54,6 +54,7 @@ Playwright serves the production export on port 4173. Use `npm run preview` to s
 ## Architecture
 
 - `src/app` contains static routes and page metadata. `src/tools/catalog.ts` provides the registry for homepage cards and tool URLs.
+- The public site includes `/privacy/`, `/about/`, and a `/guides/` library. Guide content and its tool links live in `src/lib/guides.ts`. Each guide is built as a separate static page.
 - `src/components/workbench.tsx` manages selected files, previews, job progress, cancellation, and result downloads. `src/tools/workspaces.tsx` pairs each tool with its settings and worker.
 - The PDF workers lazy-load `pdf-lib`. The split tool also loads `fflate` to package PDFs into a ZIP. Image workers use `OffscreenCanvas` for raster operations and browser-native encoding. Progress and errors share a typed message format.
 - To add a tool, register its metadata and icon, implement its settings and processing module, and connect its worker in the workspace registry. The homepage card and static route use the tool metadata.

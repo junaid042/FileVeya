@@ -8,7 +8,7 @@ const title = "About FileVeya";
 const description = "Learn why FileVeya runs PDF and image tools in your browser and how to inspect, run, or contribute to the MIT-licensed project.";
 const source = "https://github.com/junaid042/FileVeya";
 
-export const metadata: Metadata = { title, description };
+export const metadata: Metadata = { title: "About", description };
 
 export default function AboutPage() {
   return (
