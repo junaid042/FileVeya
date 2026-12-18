@@ -1,4 +1,5 @@
-import { ArrowDown, Braces, FileText, Image as ImageIcon, LockKeyhole, ShieldCheck, Zap } from "lucide-react";
+import { ArrowDown, ArrowRight, Braces, FileText, Image as ImageIcon, LockKeyhole, ShieldCheck, Zap } from "lucide-react";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { ToolGrid } from "@/components/tool-grid";
 
@@ -25,7 +26,11 @@ export default function Home() {
       <ToolGrid />
       <section className="privacy-section" id="privacy" aria-labelledby="privacy-heading">
         <div className="shell privacy-layout">
-          <div><h2 id="privacy-heading">Your files stay yours.</h2><p>FileVeya processes files on your device.</p></div>
+          <div>
+            <h2 id="privacy-heading">Your files stay yours.</h2>
+            <p>FileVeya processes files on your device.</p>
+            <Link className="privacy-details-link" href="/privacy/">Read the privacy details <ArrowRight size={15} aria-hidden="true" /></Link>
+          </div>
           <div className="privacy-points">
             <span><ShieldCheck aria-hidden="true" /> No uploads</span>
             <span><Zap aria-hidden="true" /> No accounts</span>

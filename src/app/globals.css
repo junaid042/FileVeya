@@ -81,7 +81,9 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .skip-link:focus { transform: none; }
 .site-header, .site-footer { background: var(--card); }
 .site-header { border-bottom: 1px solid var(--border); }
-.header-row, .footer-row { min-height: 74px; display: flex; align-items: center; justify-content: space-between; gap: 18px; }
+.header-row, .footer-row { min-height: 74px; align-items: center; gap: 18px; }
+.header-row { display: grid; grid-template-columns: auto 1fr auto; }
+.footer-row { display: flex; justify-content: space-between; }
 .brand { display: inline-flex; align-items: center; gap: 10px; color: var(--foreground); font-size: 20px; font-weight: 800; letter-spacing: -.055em; }
 .brand span {
   display: grid;
@@ -92,9 +94,10 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   color: white;
   background: linear-gradient(140deg, #8965fa, #5a33d6);
 }
-.header-row nav { display: flex; align-items: center; gap: 28px; }
-.header-row nav a, .footer-row > a:last-child { font-size: 14px; color: var(--secondary); font-weight: 650; }
-.header-row nav a:hover, .footer-row > a:last-child:hover { color: var(--accent); }
+.site-navigation { display: flex; flex-wrap: wrap; align-items: center; gap: 21px; }
+.header-row .site-navigation { justify-self: end; }
+.site-navigation a { font-size: 14px; color: var(--secondary); font-weight: 650; }
+.site-navigation a:hover, .site-navigation a[aria-current="page"] { color: var(--accent); }
 .site-footer { border-top: 1px solid var(--border); }
 .footer-row p { font-size: 13px; color: var(--secondary); }
 .footer-row .brand { font-size: 17px; }
@@ -314,6 +317,8 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 }
 .privacy-section { background: var(--hero); border-top: 1px solid var(--border); }
 .privacy-layout { min-height: 146px; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding-block: 24px; }
+.privacy-details-link { display: inline-flex; align-items: center; gap: 5px; color: var(--accent); font-size: 13px; font-weight: 750; margin-top: 9px; }
+.privacy-details-link:hover { text-decoration: underline; text-underline-offset: 3px; }
 .privacy-points { display: flex; flex-wrap: wrap; gap: 14px 26px; }
 .privacy-points span { display: flex; align-items: center; gap: 7px; font-weight: 700; font-size: 13px; white-space: nowrap; }
 .privacy-points svg { width: 17px; color: var(--accent); }
@@ -385,8 +390,10 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   .privacy-layout { align-items: flex-start; flex-direction: column; justify-content: center; }
 }
 @media (max-width: 520px) {
-  .header-row, .footer-row { min-height: 64px; }
-  .header-row nav { gap: 13px; }
+  .header-row { min-height: 0; grid-template-columns: 1fr auto; padding-top: 10px; row-gap: 2px; }
+  .header-row > button { grid-column: 2; grid-row: 1; }
+  .header-row .site-navigation { grid-column: 1 / -1; justify-self: stretch; gap: 16px; }
+  .header-row .site-navigation a { padding-block: 8px; }
   .hero-layout { display: block; min-height: 0; }
   .hero-copy { padding-block: 37px 26px; }
   .hero h1 { font-size: clamp(2.95rem, 12vw, 4.1rem); }
@@ -399,7 +406,8 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   .section-heading { align-items: flex-start; flex-direction: column; }
   .tools-section { padding-block: 33px 38px; }
   .footer-row { flex-wrap: wrap; padding-block: 12px; gap: 8px 14px; }
-  .footer-row p { order: 1; width: 100%; }
+  .footer-row p { width: 100%; }
+  .footer-row .site-navigation { gap: 14px; }
   .workbench { padding: 12px; }
   .file-row, .result { gap: 7px; padding-inline: 6px; }
   .file-actions button { width: 29px; }

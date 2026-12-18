@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { SiteShell } from "@/components/site-shell";
 import "./globals.css";
+import "./content.css";
 
 export const metadata: Metadata = {
   title: { default: "FileVeya — Private PDF & Image Tools", template: "%s | FileVeya" },

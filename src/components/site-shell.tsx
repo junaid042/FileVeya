@@ -1,9 +1,16 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Layers2, Moon, Sun } from "lucide-react";
 import { ThemeProvider, useTheme } from "next-themes";
 import { Button } from "@/components/ui/button";
+
+const navigation = [
+  { href: "/#tools", label: "Tools" },
+  { href: "/about/", label: "About" },
+  { href: "/privacy/", label: "Privacy" },
+] as const;
 
 export function Brand() {
   return <Link href="/" className="brand"><span><Layers2 size={20} aria-hidden="true" /></span>FileVeya</Link>;
@@ -20,6 +27,17 @@ function ThemeToggle() {
   );
 }
 
+function SiteNavigation({ label }: { label: string }) {
+  const path = usePathname().replace(/\/$/, "");
+  return (
+    <nav aria-label={label} className="site-navigation">
+      {navigation.map(({ href, label }) => (
+        <Link key={href} href={href} aria-current={href.replace(/\/$/, "") === path ? "page" : undefined}>{label}</Link>
+      ))}
+    </nav>
+  );
+}
+
 export function SiteShell({ children }: { children: React.ReactNode }) {
   return (
     <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
@@ -27,11 +45,8 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
       <header className="site-header">
         <div className="shell header-row">
           <Brand />
-          <nav aria-label="Main navigation">
-            <Link href="/#tools">Tools</Link>
-            <Link href="/#privacy">Privacy</Link>
-            <ThemeToggle />
-          </nav>
+          <SiteNavigation label="Main navigation" />
+          <ThemeToggle />
         </div>
       </header>
       {children}
@@ -39,7 +54,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
         <div className="shell footer-row">
           <Brand />
           <p>Free and open-source file tools.</p>
-          <Link href="/#privacy">Privacy</Link>
+          <SiteNavigation label="Footer navigation" />
         </div>
       </footer>
     </ThemeProvider>
