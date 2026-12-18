@@ -2,10 +2,9 @@
 
 import type { ComponentType } from "react";
 import type { ToolId } from "./catalog";
-import { ImageSettings } from "./image/options";
+import { CompressionSettings } from "./image/compression-settings";
 import { ConvertSettings } from "./image/convert-settings";
 import { MetadataSettings } from "./image/metadata-settings";
-import { CropSettings } from "./image/crop-settings";
 import { createImageWorker } from "./image/create-worker";
 import { ImagesToPdfSettings } from "./images-to-pdf/settings";
 import { ExtractSettings, SplitSettings } from "./pdf/page-settings";
@@ -22,15 +21,9 @@ type Workspace = {
   createWorker: () => Worker;
 };
 
-function CompressionSettings(props: ToolSettingsProps) {
-  return <ImageSettings {...props} compress />;
-}
+export type WorkbenchToolId = Exclude<ToolId, "resize-image" | "crop-rotate-image">;
 
-function ResizeSettings(props: ToolSettingsProps) {
-  return <ImageSettings {...props} compress={false} />;
-}
-
-export const workspaces: Record<ToolId, Workspace> = {
+export const workspaces: Record<WorkbenchToolId, Workspace> = {
   "merge-pdf": {
     input: "pdf",
     multiple: true,
@@ -49,8 +42,6 @@ export const workspaces: Record<ToolId, Workspace> = {
     createWorker: () => new Worker(new URL("./images-to-pdf/worker.ts", import.meta.url)),
   },
   "compress-image": { input: "image", Settings: CompressionSettings, createWorker: createImageWorker },
-  "resize-image": { input: "image", Settings: ResizeSettings, createWorker: createImageWorker },
   "convert-image": { input: "image", Settings: ConvertSettings, createWorker: createImageWorker },
-  "crop-rotate-image": { input: "image", Settings: CropSettings, createWorker: createImageWorker },
   "remove-image-metadata": { input: "image", Settings: MetadataSettings, createWorker: createImageWorker },
 };

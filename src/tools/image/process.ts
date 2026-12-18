@@ -8,14 +8,13 @@ export async function processImage(file: File, options: ImageOptions, progress: 
   const format = options.mode === "strip-metadata" || options.format === "original" ? sourceFormat : options.format;
   let canvas: OffscreenCanvas | undefined;
   try {
-    const transform = options.mode === "crop-rotate" || options.mode === "studio" ? options : undefined;
+    const transform = options.mode === "studio" ? options : undefined;
     let crop = transform?.crop ?? { x: 0, y: 0, width: bitmap.width, height: bitmap.height };
-    let { width, height } = options.mode === "dimensions" || options.mode === "studio" ? options : bitmap;
+    let { width, height } = transform ?? bitmap;
     if (transform && !validCrop(crop, bitmap.width, bitmap.height)) throw new Error("Choose a crop area within the image bounds.");
-    if (options.mode === "crop-rotate") ({ width, height } = rotatedSize(crop, options.rotation));
     if (!validDimensions(width, height)) throw new Error("Enter dimensions within the supported pixel limits.");
-    if (options.mode === "studio" && options.fit === "cover") {
-      crop = fitOutputCrop(crop, options.rotation, width, height);
+    if (transform?.fit === "cover") {
+      crop = fitOutputCrop(crop, transform.rotation, width, height);
     }
 
     const surface = new OffscreenCanvas(width, height);
@@ -33,7 +32,7 @@ export async function processImage(file: File, options: ImageOptions, progress: 
       context.imageSmoothingQuality = "high";
       if (transform) {
         const { rotation } = transform;
-        const target = rotatedSize({ x: 0, y: 0, width, height }, rotation);
+        const target = rotatedSize({ width, height }, rotation);
         context.save();
         context.translate(width / 2, height / 2);
         context.rotate(rotation * Math.PI / 180);
@@ -46,7 +45,7 @@ export async function processImage(file: File, options: ImageOptions, progress: 
     progress(35, "Encoding image");
     draw();
     let blob = await encode("quality" in options ? options.quality : options.mode === "strip-metadata" ? 0.98 : 0.92);
-    const target = options.mode === "target" || options.mode === "studio" ? options.bytes : undefined;
+    const target = transform?.bytes;
     if (target !== undefined) {
       if (!Number.isSafeInteger(target) || target <= 0) throw new Error("Enter a valid target file size.");
       // Try quality first at each size, then reduce dimensions if required.
@@ -84,10 +83,8 @@ export async function processImage(file: File, options: ImageOptions, progress: 
     }
 
     progress(95, "Preparing download");
-    const suffix = {
-      quality: "compressed", convert: "converted", dimensions: "resized", target: "resized",
-      "strip-metadata": "clean", "crop-rotate": "edited", studio: options.mode === "studio" && options.purpose === "crop" ? "edited" : "resized",
-    }[options.mode];
+    const suffix = options.mode === "studio" ? (options.purpose === "crop" ? "edited" : "resized")
+      : { quality: "compressed", convert: "converted", "strip-metadata": "clean" }[options.mode];
     const stem = file.name.replace(/\.[^.]+$/, "") || "image";
     return { blob, name: `${stem}-${suffix}.${imageFormats[format].ext}`, width, height };
   } finally {

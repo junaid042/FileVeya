@@ -6,8 +6,8 @@ import { ImagePreview, PdfPreview } from "@/components/file-preview";
 import { FileResult } from "@/components/file-result";
 import { Button } from "@/components/ui/button";
 import { formatBytes } from "@/lib/utils";
-import { tools, type ToolId } from "@/tools/catalog";
-import { workspaces } from "@/tools/workspaces";
+import { tools } from "@/tools/catalog";
+import { workspaces, type WorkbenchToolId } from "@/tools/workspaces";
 import { useBrowserJob } from "@/tools/use-browser-job";
 import type { ToolOptions, ToolRequest } from "@/tools/processing";
 
@@ -16,7 +16,7 @@ const imageMime = /^(image\/(png|jpeg|webp))$/;
 const mib = 1024 ** 2;
 type SelectedFile = { key: number; file: File };
 
-export function Workbench({ id }: { id: ToolId }) {
+export function Workbench({ id }: { id: WorkbenchToolId }) {
   const { input, multiple = false, minFiles = 1, orderLabel, Settings, createWorker } = workspaces[id];
   const isPdf = input === "pdf";
   const fileLabel = isPdf ? "PDF" : "image";
@@ -113,7 +113,7 @@ export function Workbench({ id }: { id: ToolId }) {
             </div>
           </li>)}
         </ol>
-        {Settings && <Settings key={multiple ? id : files[0].key} file={files[0].file} dimensions={dimensions} disabled={busy} onSubmit={start} />}
+        {Settings && <Settings key={multiple ? id : files[0].key} file={files[0].file} disabled={busy} onSubmit={start} />}
         {files.length < minFiles && <p className="settings-note">Add one more {fileLabel} to continue.</p>}
         {progress ? (
           <div className="progress-block">

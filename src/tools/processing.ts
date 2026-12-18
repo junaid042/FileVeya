@@ -15,9 +15,6 @@ export type StudioImageOptions = {
 
 export type ImageOptions =
   | { mode: "quality" | "convert"; quality: number; format: ImageFormat }
-  | { mode: "dimensions"; width: number; height: number; format: ImageFormat }
-  | { mode: "target"; bytes: number; format: ImageFormat }
-  | { mode: "crop-rotate"; crop: CropRect; rotation: Rotation; format: ImageFormat }
   | StudioImageOptions
   | { mode: "strip-metadata" };
 
@@ -34,7 +31,6 @@ export type ToolOptions = ImageOptions | PdfPageOptions | ImagesToPdfOptions;
 export type ToolRequest<Options = ToolOptions> = { files: File[]; options: Options };
 export type ToolSettingsProps = {
   file: File;
-  dimensions?: { width: number; height: number };
   disabled: boolean;
   onSubmit: (options: ToolOptions) => void;
 };

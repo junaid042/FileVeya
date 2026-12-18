@@ -8,7 +8,7 @@ export function validCrop(crop: CropRect, width: number, height: number) {
     && crop.x + crop.width <= width && crop.y + crop.height <= height;
 }
 
-export function rotatedSize(crop: CropRect, rotation: Rotation) {
+export function rotatedSize(crop: { width: number; height: number }, rotation: Rotation) {
   return rotation === 90 || rotation === 270
     ? { width: crop.height, height: crop.width }
     : { width: crop.width, height: crop.height };
