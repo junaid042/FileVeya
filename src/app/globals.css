@@ -182,10 +182,10 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .filters { display: flex; width: fit-content; gap: 3px; padding: 4px; background: var(--muted); border: 1px solid var(--border); border-radius: 11px; }
 .filters button { color: var(--secondary); font-size: 13px; font-weight: 700; padding: 6px 12px; border-radius: 7px; white-space: nowrap; }
 .filters button[aria-pressed="true"] { background: var(--card); color: var(--foreground); box-shadow: 0 1px 4px #20143814; }
-.tool-grid { display: grid; gap: clamp(20px, 2.6vw, 34px); }
-.tool-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.tool-grid { --tool-column-gap: 20px; display: grid; gap: clamp(20px, 2.6vw, 34px); }
+.tool-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--tool-column-gap); }
 .tool-row-single { grid-template-columns: minmax(0, 1fr); justify-items: center; }
-.tool-row-single .tool-card { width: min(100%, 550px); }
+.tool-row-single .tool-card { width: 100%; }
 .tool-card {
   position: relative;
   display: grid;
@@ -199,13 +199,6 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   border-radius: 22px;
   background: linear-gradient(110deg, var(--card) 48%, color-mix(in srgb, var(--card) 72%, var(--art-wash)));
   box-shadow: 0 4px 14px #210c4210;
-}
-.tool-row-featured .tool-card {
-  width: min(100%, 770px);
-  min-height: 274px;
-  padding: 32px clamp(24px, 4vw, 58px);
-  border-color: color-mix(in srgb, var(--art-ink) 28%, var(--border));
-  background: linear-gradient(110deg, var(--card) 30%, color-mix(in srgb, var(--card) 48%, var(--art-wash)));
 }
 .tool-card:hover, .tool-card:focus-visible { border-color: var(--art-ink); }
 .tool-card .tool-artwork { margin-right: 10px; }
@@ -269,20 +262,18 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 }
 .tool-card h3 { font-size: clamp(1.17rem, 2.35vw, 1.67rem); font-weight: 800; letter-spacing: -.045em; line-height: 1.16; }
 .tool-card p { margin-top: 10px; max-width: 43ch; font-size: 15px; line-height: 1.65; color: var(--secondary); }
-.tool-row-featured h3 { font-size: clamp(1.5rem, 3.2vw, 2.2rem); }
-.tool-row-featured p { max-width: 46ch; }
-.tool-row-featured .tool-artwork { width: 132px; height: 114px; margin-right: 5px; }
-.tool-row-featured .tool-artwork-sheet { width: 93px; height: 93px; }
-.tool-row-featured .tool-artwork-badge { width: 43px; height: 43px; right: 9px; bottom: 8px; }
-
 @media (min-width: 601px) {
-  .tool-row:not(.tool-row-single) { --column-offset: clamp(10px, 1.32vw, 19px); }
+  .tool-grid { --column-offset: clamp(10px, 1.32vw, 19px); }
   .tool-row:not(.tool-row-single) .tool-card:first-child { margin-bottom: var(--column-offset); }
   .tool-row:not(.tool-row-single) .tool-card:last-child { margin-top: var(--column-offset); }
+  .tool-row-single .tool-card {
+    width: calc((100% - var(--tool-column-gap)) / 2);
+    translate: clamp(-54px, -4vw, -24px) 0;
+  }
+  .tool-row-featured { margin-top: calc(var(--column-offset) * -.8); }
 }
 @media (max-width: 740px) {
   .tool-card { min-height: 192px; padding: 19px; gap: 10px; border-radius: 17px; }
-  .tool-row-featured .tool-card { min-height: 223px; padding: 22px; }
   .tool-card .tool-artwork { width: 79px; height: 78px; margin-right: 3px; }
   .tool-card .tool-artwork-sheet { width: 65px; height: 65px; }
   .tool-card .tool-artwork-badge { width: 32px; height: 32px; right: 1px; bottom: 3px; }
