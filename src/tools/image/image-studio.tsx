@@ -89,6 +89,7 @@ export function ImageStudio({ purpose }: { purpose: StudioImageOptions["purpose"
   const outputCrop = activeCrop && valid && purpose === "resize" && settings.mode === "preset"
     ? fitOutputCrop(activeCrop, rotation, output.width, output.height) : activeCrop;
   const visibleSize = valid ? output : base;
+  const jpegPreview = settings.format === "image/jpeg" || (settings.format === "original" && file?.type === "image/jpeg");
 
   function updateEntry(id: number, fields: Partial<StudioEntry>) {
     setEntries((previous) => previous.map((entry) => entry.id === id ? { ...entry, ...fields } : entry));
@@ -175,7 +176,7 @@ export function ImageStudio({ purpose }: { purpose: StudioImageOptions["purpose"
 
           <div className={`studio-stage studio-checker${dragging ? " is-dragging" : ""}`}
             onDragOver={(event) => { event.preventDefault(); if (!busy) setDragging(true); }}
-            onDragLeave={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDragging(false); }}
+            onDragLeave={(event) => { if (!(event.relatedTarget instanceof Node) || !event.currentTarget.contains(event.relatedTarget)) setDragging(false); }}
             onDrop={(event) => {
               event.preventDefault();
               setDragging(false);
@@ -191,7 +192,7 @@ export function ImageStudio({ purpose }: { purpose: StudioImageOptions["purpose"
               <p>{active?.error ? "Preview unavailable" : "Opening image…"}</p>
               {active?.error && <Button type="button" variant="outline" onClick={removeImage}>Remove this image</Button>}
             </div>}
-            {preview && source && outputCrop && visibleSize && <div className="studio-stage-picture"
+            {preview && source && outputCrop && visibleSize && <div className={`studio-stage-picture${jpegPreview ? " jpeg-preview" : ""}`}
               style={{ width: `min(100%, ${385 * visibleSize.width / visibleSize.height}px)` }}>
               <StudioImage src={preview} source={source} crop={outputCrop} rotation={rotation} output={visibleSize} alt="Image preview" />
             </div>}

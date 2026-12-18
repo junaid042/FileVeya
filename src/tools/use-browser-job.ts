@@ -35,7 +35,11 @@ export function useBrowserJob() {
       const worker = createWorker();
       workerRef.current = worker;
       setProgress({ percent: 0, label: "Starting" });
-      const fail = (message: string) => { stop(); setError(message); };
+      const fail = (message: string) => {
+        if (workerRef.current !== worker) return;
+        stop();
+        setError(message);
+      };
       worker.onerror = () => fail("Processing stopped unexpectedly. Try a smaller file or reload the page.");
       worker.onmessageerror = () => fail("The browser could not open the processing result.");
       worker.onmessage = ({ data }: MessageEvent<WorkerReply>) => {

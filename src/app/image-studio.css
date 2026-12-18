@@ -122,6 +122,7 @@
 .studio-stage { position: relative; min-height: 440px; display: grid; place-items: center; padding: 25px; }
 .studio-stage.is-dragging { outline: 2px dashed var(--accent); outline-offset: -7px; }
 .studio-stage-picture { max-width: 720px; box-shadow: 0 10px 32px #12082731; outline: 1px solid #33234533; }
+.studio-stage-picture.jpeg-preview { background: white; }
 .studio-drop {
   width: min(420px, 100%);
   display: grid;
