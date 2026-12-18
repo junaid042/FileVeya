@@ -19,6 +19,10 @@ npm run dev
 
 Open `http://localhost:3000`.
 
+### Hydration warnings on localhost
+
+If React reports extra attributes such as `bis_skin_checked`, `bis_register`, or `cz-shortcut-listen`, open the same URL in a browser profile with extensions disabled. A private window also works if those extensions are disabled there. If the warning disappears, restrict the responsible extension’s access to localhost and reload. ColorZilla adds `cz-shortcut-listen`. See the [Next.js hydration guide](https://nextjs.org/docs/messages/react-hydration-error).
+
 ## Verify and deploy
 
 ```sh
