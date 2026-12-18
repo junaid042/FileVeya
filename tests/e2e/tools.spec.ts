@@ -112,8 +112,7 @@ test("resizes to exact dimensions and then to a verified file-size limit", async
   expect(exact.bytes.readUInt32BE(16)).toBe(120);
   expect(exact.bytes.readUInt32BE(20)).toBe(80);
 
-  await page.getByLabel("Resize by").selectOption("target");
-  await page.getByLabel("Maximum file size (KB)").fill("1");
+  await page.getByLabel("Maximum file size").fill("1");
   await page.getByRole("button", { name: "Resize image" }).click();
   const targeted = await download(page);
   expect(targeted.bytes.length).toBeLessThanOrEqual(1024);
@@ -190,11 +189,15 @@ test("crops and rotates the intended pixels clockwise", async ({ page }) => {
     return canvas.toDataURL("image/png").split(",")[1];
   });
   await page.getByLabel("Image file", { exact: true }).setInputFiles({ name: "colors.png", mimeType: "image/png", buffer: Buffer.from(original, "base64") });
-  await expect(page.getByLabel("Crop width (px)")).toHaveValue("80");
-  await page.getByLabel("Left (px)").fill("20");
-  await page.getByLabel("Crop width (px)").fill("30");
-  await page.getByLabel("Rotation").selectOption("90");
-  await page.getByRole("button", { name: "Apply crop and rotation" }).click();
+  await page.getByRole("button", { name: "Crop", exact: true }).click();
+  const crop = page.getByRole("dialog", { name: "Crop image" });
+  await expect(crop.getByLabel("Crop width (px)")).toHaveValue("80");
+  await crop.getByLabel("Left (px)").fill("20");
+  await crop.getByLabel("Crop width (px)").fill("30");
+  await crop.getByRole("button", { name: "Apply crop" }).click();
+  await expect(crop).toBeHidden();
+  await page.getByRole("button", { name: "Rotate clockwise" }).click();
+  await page.getByRole("button", { name: "Export image" }).click();
   const file = await download(page);
   expect(file.bytes.readUInt32BE(16)).toBe(40);
   expect(file.bytes.readUInt32BE(20)).toBe(30);
@@ -209,6 +212,56 @@ test("crops and rotates the intended pixels clockwise", async ({ page }) => {
     return [5, 35].map((x) => Array.from(context.getImageData(x, 5, 1, 1).data));
   });
   expect(colors).toEqual([[0, 0, 255, 255], [0, 255, 0, 255]]);
+});
+
+test("opens a responsive crop editor and exports a cropped percentage resize", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto("/tools/resize-image/");
+  await page.getByLabel("Image file", { exact: true }).setInputFiles(await imageFixture(page));
+  await page.getByRole("button", { name: "Crop", exact: true }).click();
+  const crop = page.getByRole("dialog", { name: "Crop image" });
+  await expect(crop).toBeVisible();
+  await crop.getByLabel("Aspect ratio").selectOption({ label: "Square · 1:1" });
+  await expect(crop.getByLabel("Crop width (px)")).toHaveValue("320");
+  await page.keyboard.press("Escape");
+  await expect(crop).toBeHidden();
+  await expect(page.getByRole("button", { name: "Crop", exact: true })).toBeFocused();
+  await page.getByRole("button", { name: "Crop", exact: true }).click();
+  await expect(crop.getByLabel("Crop width (px)")).toHaveValue("480");
+  await crop.getByLabel("Aspect ratio").selectOption({ label: "Square · 1:1" });
+  await crop.getByRole("button", { name: "Apply crop" }).click();
+  await page.getByRole("button", { name: "Percentage", exact: true }).click();
+  await page.getByLabel("Scale (%)").fill("50");
+  await expect(page.locator(".studio-output-measurement")).toContainText("160 × 160");
+  await page.getByRole("button", { name: "Resize image" }).click();
+  const file = await download(page);
+  expect(file.name).toBe("photo-resized.png");
+  expect([file.bytes.readUInt32BE(16), file.bytes.readUInt32BE(20)]).toEqual([160, 160]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
+});
+
+test("resizes to a social preset and supports pointer resizing of the crop frame", async ({ page }) => {
+  await page.goto("/tools/resize-image/");
+  await page.getByLabel("Image file", { exact: true }).setInputFiles(await imageFixture(page));
+  await page.getByRole("button", { name: "Crop", exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: "Crop image" });
+  const handle = dialog.locator(".handle-se");
+  await handle.scrollIntoViewIfNeeded();
+  const box = (await handle.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2 - 3, box.y + box.height / 2 - 3);
+  await page.mouse.down();
+  await page.mouse.move(box.x - 70, box.y - 55, { steps: 4 });
+  await page.mouse.up();
+  const width = Number(await dialog.getByLabel("Crop width (px)").inputValue());
+  expect(width).toBeGreaterThan(0);
+  expect(width).toBeLessThan(480);
+  await dialog.getByRole("button", { name: "Apply crop" }).click();
+  await page.getByRole("button", { name: "Social presets", exact: true }).click();
+  await page.getByLabel("Social preset").selectOption("video");
+  await expect(page.locator(".studio-output-measurement")).toContainText("1280 × 720");
+  await page.getByRole("button", { name: "Resize image" }).click();
+  const file = await download(page);
+  expect([file.bytes.readUInt32BE(16), file.bytes.readUInt32BE(20)]).toEqual([1280, 720]);
 });
 
 test("creates a PDF with one image per page in the selected order", async ({ page }) => {

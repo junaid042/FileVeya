@@ -5,6 +5,8 @@ import { notFound } from "next/navigation";
 import { isToolId, toolIds, tools } from "@/tools/catalog";
 import { ToolIcon } from "@/components/tool-icon";
 import { Workbench } from "@/components/workbench";
+import { ImageStudio } from "@/tools/image/image-studio";
+import "../../image-studio.css";
 
 type Props = { params: Promise<{ tool: string }> };
 
@@ -23,6 +25,19 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function ToolPage({ params }: Props) {
   const { tool } = await params;
   if (!isToolId(tool)) notFound();
+
+  if (tool === "resize-image" || tool === "crop-rotate-image") {
+    return (
+      <main id="main" className="studio-page">
+        <Link className="back-link" href="/#tools"><ArrowLeft size={16} aria-hidden="true" /> All tools</Link>
+        <div className="studio-page-heading">
+          <ToolIcon id={tool} />
+          <div><h1>{tools[tool].name}</h1><p>{tools[tool].description}</p></div>
+        </div>
+        <ImageStudio purpose={tool === "resize-image" ? "resize" : "crop"} />
+      </main>
+    );
+  }
 
   return (
     <main id="main" className="shell tool-page">

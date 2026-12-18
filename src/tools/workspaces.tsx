@@ -6,6 +6,7 @@ import { ImageSettings } from "./image/options";
 import { ConvertSettings } from "./image/convert-settings";
 import { MetadataSettings } from "./image/metadata-settings";
 import { CropSettings } from "./image/crop-settings";
+import { createImageWorker } from "./image/create-worker";
 import { ImagesToPdfSettings } from "./images-to-pdf/settings";
 import { ExtractSettings, SplitSettings } from "./pdf/page-settings";
 import { ReorderSettings } from "./pdf/reorder-settings";
@@ -20,10 +21,6 @@ type Workspace = {
   Settings?: ComponentType<ToolSettingsProps>;
   createWorker: () => Worker;
 };
-
-function createImageWorker() {
-  return new Worker(new URL("./image/worker.ts", import.meta.url));
-}
 
 function CompressionSettings(props: ToolSettingsProps) {
   return <ImageSettings {...props} compress />;

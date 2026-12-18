@@ -45,7 +45,7 @@ export const tools = {
     name: "Resize Image",
     category: "Image",
     tone: "green",
-    description: "Resize an image to specific dimensions or fit it beneath a target file size.",
+    description: "Resize by pixels, percentage, or social presets. Crop, rotate, and export directly from the workspace.",
     action: "Resize image",
   },
   "convert-image": {
