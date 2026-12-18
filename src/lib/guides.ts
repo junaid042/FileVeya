@@ -1,6 +1,7 @@
 import type { ToolId } from "@/tools/catalog";
 
 type GuideSection = {
+  id: string;
   heading: string;
   paragraphs?: readonly string[];
   steps?: readonly string[];
@@ -21,6 +22,7 @@ export const guides = {
     tool: "resize-image",
     sections: [
       {
+        id: "set-pixel-dimensions",
         heading: "Set the pixel dimensions",
         steps: [
           "Choose an image and select Pixels in the Resize Image workspace.",
@@ -30,6 +32,7 @@ export const guides = {
         tools: ["resize-image", "crop-rotate-image"],
       },
       {
+        id: "fit-file-size-limit",
         heading: "Fit a file-size limit",
         paragraphs: [
           "A form may ask for both dimensions and a maximum file size. Set the dimensions first, then enter the limit under Export settings. For a 500 KB limit, enter 500 and choose KB.",
@@ -37,6 +40,7 @@ export const guides = {
         ],
       },
       {
+        id: "choose-format-and-export",
         heading: "Choose a format and export",
         paragraphs: [
           "Choose JPEG if the receiving form asks for it. PNG and WebP can keep transparent pixels. JPEG fills transparent areas with white.",
@@ -51,6 +55,7 @@ export const guides = {
     tool: "merge-pdf",
     sections: [
       {
+        id: "combine-pdf-files",
         heading: "Combine several PDF files",
         paragraphs: [
           "Use Merge PDFs when you have two or more files and need one document. For a packet with a cover letter and several receipts, put the cover letter first and arrange the receipts in the order you want them to appear.",
@@ -63,6 +68,7 @@ export const guides = {
         tools: ["merge-pdf"],
       },
       {
+        id: "rearrange-pdf-pages",
         heading: "Rearrange one document",
         paragraphs: [
           "Use Reorder PDF Pages if all pages are already in one document. Move them with the arrows or enter a full sequence. For a four-page PDF, entering 3, 1-2, 4 puts the third page first and keeps the other pages in order.",
@@ -70,6 +76,7 @@ export const guides = {
         tools: ["reorder-pdf"],
       },
       {
+        id: "extract-or-split",
         heading: "Extract a selection or split it into files",
         paragraphs: [
           "Extract PDF Pages puts your selection together in one new PDF. Enter 2, 4-6 to keep page 2 followed by pages 4 through 6.",
@@ -86,6 +93,7 @@ export const guides = {
     tool: "remove-image-metadata",
     sections: [
       {
+        id: "photo-metadata",
         heading: "What photo metadata can contain",
         paragraphs: [
           "A photo can store information alongside its pixels, including camera settings, a capture date, comments, and GPS coordinates. The tags present depend on the device and software that saved the file.",
@@ -93,6 +101,7 @@ export const guides = {
         ],
       },
       {
+        id: "export-a-cleaned-copy",
         heading: "Export a cleaned copy",
         steps: [
           "Open Remove Image Metadata and choose a JPEG, PNG, or WebP file.",
@@ -102,6 +111,7 @@ export const guides = {
         tools: ["remove-image-metadata"],
       },
       {
+        id: "before-sharing",
         heading: "Review the file before sharing",
         paragraphs: [
           "Re-encoding can change the file size or quality, and your browser may add its own technical tags. If a service requires a maximum file size, you can set one in Resize Image.",

@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
-import { ArrowRight, BookOpen } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { notFound } from "next/navigation";
+import { ContentIndex } from "@/components/content-index";
 import { ContentPage } from "@/components/content-page";
+import { GuideCover } from "@/components/guide-cover";
 import { Button } from "@/components/ui/button";
 import { guideIds, guides, isGuideId, type Guide } from "@/lib/guides";
 import { toolHref, tools } from "@/tools/catalog";
@@ -27,25 +29,27 @@ export default async function GuidePage({ params }: Props) {
   const article: Guide = guides[guide];
 
   return (
-    <ContentPage title={article.title} description={article.description} icon={<BookOpen />}
-      back={{ href: "/guides/", label: "All guides" }}>
-      <article className="content-prose">
-        {article.sections.map(({ heading, paragraphs, steps, tools: relatedTools }) => (
-          <section key={heading}>
-            <h2>{heading}</h2>
-            {paragraphs?.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
-            {steps && <ol>{steps.map((step) => <li key={step}>{step}</li>)}</ol>}
-            {relatedTools && (
-              <div className="guide-tool-links">
-                {relatedTools.map((id) => <a key={id} href={toolHref(id)}>{tools[id].name} <ArrowRight size={14} aria-hidden="true" /></a>)}
-              </div>
-            )}
-          </section>
-        ))}
-        <div className="content-actions">
-          <Button asChild><a href={toolHref(article.tool)}>Open {tools[article.tool].name} <ArrowRight aria-hidden="true" /></a></Button>
-        </div>
-      </article>
+    <ContentPage title={article.title} description={article.description}
+      back={{ href: "/guides/", label: "All guides" }}
+      visual={<GuideCover id={guide} />}
+      actions={<Button asChild><a href={toolHref(article.tool)}>Open {tools[article.tool].name} <ArrowRight aria-hidden="true" /></a></Button>}>
+      <div className="content-layout guide-reading-layout">
+        <aside className="content-aside"><ContentIndex entries={article.sections.map(({ id, heading }) => ({ id, title: heading }))} /></aside>
+        <article className="content-panel content-prose guide-reading">
+          {article.sections.map(({ id, heading, paragraphs, steps, tools: relatedTools }) => (
+            <section key={id} aria-labelledby={id}>
+              <h2 id={id}>{heading}</h2>
+              {paragraphs?.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+              {steps && <ol>{steps.map((step) => <li key={step}>{step}</li>)}</ol>}
+              {relatedTools && (
+                <div className="guide-tool-links">
+                  {relatedTools.map((tool) => <a key={tool} href={toolHref(tool)}>{tools[tool].name} <ArrowRight size={14} aria-hidden="true" /></a>)}
+                </div>
+              )}
+            </section>
+          ))}
+        </article>
+      </div>
     </ContentPage>
   );
 }

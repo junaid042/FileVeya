@@ -40,12 +40,17 @@ test("connects Privacy, About, Guides, and the tool workspace on mobile", async 
   await expect(page.getByRole("heading", { level: 1, name: "Privacy" })).toBeVisible();
   await expect(nav.getByRole("link", { name: "Privacy", exact: true })).toHaveAttribute("aria-current", "page");
   const main = page.getByRole("main");
+  const index = main.getByRole("navigation", { name: "On this page" });
+  await index.getByRole("link", { name: "Browser preferences" }).click();
+  await expect(page).toHaveURL(/\/privacy\/#privacy-preferences$/);
   await main.getByRole("link", { name: "About FileVeya" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "About FileVeya" })).toBeVisible();
   await expect(main.getByRole("link", { name: "View source on GitHub" })).toHaveAttribute("href", "https://github.com/junaid042/FileVeya");
   await main.getByRole("link", { name: "PDF and image guides" }).click();
   await main.getByRole("link", { name: /How to resize an image by pixels or file size/ }).click();
   await expect(page.getByRole("heading", { level: 2, name: "Fit a file-size limit" })).toBeVisible();
+  await index.getByRole("link", { name: "Fit a file-size limit" }).click();
+  await expect(page).toHaveURL(/\/guides\/resize-images\/#fit-file-size-limit$/);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
   await main.getByRole("link", { name: "Open Resize Image" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Resize Image" })).toBeVisible();
