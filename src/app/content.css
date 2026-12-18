@@ -1,6 +1,4 @@
-@import "@fontsource/instrument-serif/latin-400.css";
-
-.content-page { --editorial-font: "Instrument Serif", Georgia, serif; padding-block: 34px 66px; }
+.content-page { padding-block: 34px 66px; }
 .content-back { margin-bottom: 3px; }
 .content-heading {
   padding-block: 10px 32px;
@@ -19,11 +17,10 @@
   min-width: 0;
 }
 .content-heading h1 {
-  font-family: var(--editorial-font);
-  font-size: clamp(3.1rem, 7.3vw, 5rem);
-  line-height: .98;
-  font-weight: 400;
-  letter-spacing: -.022em;
+  font-size: clamp(2.05rem, 5.3vw, 3.45rem);
+  line-height: 1.1;
+  font-weight: 800;
+  letter-spacing: -.046em;
   text-wrap: balance;
 }
 .content-heading p { max-width: 57ch; color: var(--secondary); font-size: clamp(.93rem, 2vw, 1.06rem); line-height: 1.65; }
@@ -139,7 +136,7 @@
 }
 .guide-link:hover { border-color: var(--accent); }
 .guide-link-copy { min-width: 0; padding: 14px 12px 11px; }
-.guide-link h2 { font-family: var(--editorial-font); font-size: 1.94rem; line-height: 1.04; letter-spacing: -.018em; }
+.guide-link h2 { font-size: clamp(1.18rem, 2.2vw, 1.47rem); line-height: 1.23; font-weight: 800; letter-spacing: -.034em; }
 .guide-link p { margin-top: 8px; color: var(--secondary); font-size: 13px; line-height: 1.6; }
 .guide-link-action { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 0 12px; padding: 10px 0 6px; border-top: 1px solid var(--border); color: var(--accent); font-size: 13px; font-weight: 750; }
 .guide-cover {
@@ -192,7 +189,7 @@
 .guide-reading-layout { grid-template-columns: minmax(0, 1fr) minmax(0, 245px); }
 .guide-reading-layout article { grid-row: 1; grid-column: 1; }
 .guide-reading-layout aside { grid-row: 1; grid-column: 2; }
-.guide-reading h2 { font-family: var(--editorial-font); font-weight: 400; font-size: clamp(1.65rem, 3vw, 2rem); letter-spacing: -.01em; }
+.guide-reading h2 { font-size: clamp(1.25rem, 2.7vw, 1.65rem); }
 .guide-reading p { max-width: 68ch; }
 .guide-reading ol { padding: 13px 15px 13px 34px; border-radius: 9px; background: var(--muted); }
 .guide-tool-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 13px; }
