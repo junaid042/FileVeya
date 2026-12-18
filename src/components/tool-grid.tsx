@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { ArrowUpRight } from "lucide-react";
-import { ToolIcon } from "@/components/tool-icon";
+import { ToolArtwork } from "@/components/tool-icon";
 import { toolHref, toolIds, tools } from "@/tools/catalog";
 
 const filters = ["All tools", "PDF", "Image"] as const;
@@ -21,7 +21,7 @@ export function ToolGrid() {
       <div className="tool-grid">
         {toolIds.filter((id) => filter === "All tools" || tools[id].category === filter).map((id) => (
           <a href={toolHref(id)} className="tool-card" key={id}>
-            <div className="card-top"><ToolIcon id={id} /><ArrowUpRight size={18} aria-hidden="true" /></div>
+            <div className="card-top"><ToolArtwork id={id} /><ArrowUpRight size={18} aria-hidden="true" /></div>
             <h3>{tools[id].name}</h3>
             <p>{tools[id].description}</p>
           </a>

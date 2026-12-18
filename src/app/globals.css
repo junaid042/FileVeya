@@ -189,6 +189,46 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .tool-icon.violet { background: var(--violet-bg); color: var(--violet-ink); }
 .tool-icon.blue { background: var(--blue-bg); color: var(--blue-ink); }
 .tool-icon.green { background: var(--green-bg); color: var(--green-ink); }
+.tool-artwork {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 104px;
+  height: 92px;
+  flex: none;
+  color: var(--art-ink);
+}
+.tool-artwork.violet { --art-ink: var(--violet-ink); --art-wash: var(--violet-bg); }
+.tool-artwork.blue { --art-ink: var(--blue-ink); --art-wash: var(--blue-bg); }
+.tool-artwork.green { --art-ink: var(--green-ink); --art-wash: var(--green-bg); }
+.tool-artwork::before {
+  content: "";
+  position: absolute;
+  inset: 8px 5px 5px 4px;
+  border-radius: 27px 31px 22px 30px;
+  transform: rotate(-10deg);
+  background: var(--art-wash);
+}
+.tool-artwork-sheet { position: relative; width: 76px; height: 76px; overflow: visible; }
+.artwork-back { fill: color-mix(in srgb, var(--art-ink) 24%, var(--art-wash)); }
+.artwork-front { fill: var(--card); stroke: color-mix(in srgb, var(--art-ink) 57%, var(--art-wash)); stroke-width: 1.6; }
+.artwork-fold { fill: var(--art-wash); stroke: var(--art-ink); stroke-width: 1.1; stroke-linejoin: round; }
+.artwork-detail { stroke: var(--art-ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.artwork-fill { fill: var(--art-ink); opacity: .68; }
+.tool-artwork-badge {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  right: 4px;
+  bottom: 6px;
+  width: 38px;
+  height: 38px;
+  border: 2px solid var(--card);
+  border-radius: 12px;
+  color: var(--card);
+  background: var(--art-ink);
+  box-shadow: 0 4px 10px #1b123319;
+}
 .tool-card h3 { margin-top: 13px; font-size: 17px; font-weight: 800; letter-spacing: -.028em; }
 .tool-card p { margin-top: 5px; max-width: 31ch; font-size: 13px; line-height: 1.65; color: var(--secondary); }
 .privacy-section { background: var(--hero); border-top: 1px solid var(--border); }
