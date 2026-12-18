@@ -27,6 +27,13 @@ export const tools = {
     description: "Arrange the pages of a PDF in a new order and download the updated document.",
     action: "Save reordered PDF",
   },
+  "images-to-pdf": {
+    name: "Images to PDF",
+    category: "PDF",
+    tone: "blue",
+    description: "Combine JPEG, PNG, and WebP images into a PDF with one image per page.",
+    action: "Create PDF",
+  },
   "compress-image": {
     name: "Compress Image",
     category: "Image",

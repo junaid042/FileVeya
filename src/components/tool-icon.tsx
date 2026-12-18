@@ -1,4 +1,4 @@
-import { Combine, Crop, FileOutput, ListOrdered, Minimize2, Repeat2, Scan, Scissors, ShieldCheck } from "lucide-react";
+import { Combine, Crop, FileImage, FileOutput, ListOrdered, Minimize2, Repeat2, Scan, Scissors, ShieldCheck } from "lucide-react";
 import { tools, type ToolId } from "@/tools/catalog";
 
 const icons = {
@@ -6,6 +6,7 @@ const icons = {
   "split-pdf": Scissors,
   "extract-pdf": FileOutput,
   "reorder-pdf": ListOrdered,
+  "images-to-pdf": FileImage,
   "compress-image": Minimize2,
   "resize-image": Scan,
   "convert-image": Repeat2,

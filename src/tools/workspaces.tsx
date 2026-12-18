@@ -6,6 +6,7 @@ import { ImageSettings } from "./image/options";
 import { ConvertSettings } from "./image/convert-settings";
 import { MetadataSettings } from "./image/metadata-settings";
 import { CropSettings } from "./image/crop-settings";
+import { ImagesToPdfSettings } from "./images-to-pdf/settings";
 import { ExtractSettings, SplitSettings } from "./pdf/page-settings";
 import { ReorderSettings } from "./pdf/reorder-settings";
 import { createPdfPageWorker } from "./pdf/create-worker";
@@ -43,6 +44,13 @@ export const workspaces: Record<ToolId, Workspace> = {
   "extract-pdf": { input: "pdf", Settings: ExtractSettings, createWorker: createPdfPageWorker },
   "split-pdf": { input: "pdf", Settings: SplitSettings, createWorker: createPdfPageWorker },
   "reorder-pdf": { input: "pdf", Settings: ReorderSettings, createWorker: createPdfPageWorker },
+  "images-to-pdf": {
+    input: "image",
+    multiple: true,
+    orderLabel: "Image order",
+    Settings: ImagesToPdfSettings,
+    createWorker: () => new Worker(new URL("./images-to-pdf/worker.ts", import.meta.url)),
+  },
   "compress-image": { input: "image", Settings: CompressionSettings, createWorker: createImageWorker },
   "resize-image": { input: "image", Settings: ResizeSettings, createWorker: createImageWorker },
   "convert-image": { input: "image", Settings: ConvertSettings, createWorker: createImageWorker },

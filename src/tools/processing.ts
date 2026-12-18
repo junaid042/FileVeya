@@ -13,7 +13,12 @@ export type PdfSplitOptions =
   | { mode: "split"; by: "count"; size: number }
   | { mode: "split"; by: "ranges"; pages: string };
 export type PdfPageOptions = { mode: "extract" | "reorder"; pages: string } | PdfSplitOptions;
-export type ToolOptions = ImageOptions | PdfPageOptions;
+export type ImagesToPdfOptions = {
+  mode: "images-to-pdf";
+  paper: "a4" | "letter" | "image";
+  orientation: "auto" | "portrait" | "landscape";
+};
+export type ToolOptions = ImageOptions | PdfPageOptions | ImagesToPdfOptions;
 export type ToolRequest<Options = ToolOptions> = { files: File[]; options: Options };
 export type ToolSettingsProps = {
   file: File;

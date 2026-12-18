@@ -205,3 +205,26 @@ test("crops and rotates the intended pixels clockwise", async ({ page }) => {
   });
   expect(colors).toEqual([[0, 0, 255, 255], [0, 255, 0, 255]]);
 });
+
+test("creates a PDF with one image per page in the selected order", async ({ page }) => {
+  await page.goto("/tools/images-to-pdf/");
+  const images = await page.evaluate(() => [ [120, 60], [40, 160] ].map(([width, height]) => {
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    const context = canvas.getContext("2d")!;
+    context.fillStyle = "#f0a539";
+    context.fillRect(0, 0, width, height);
+    return canvas.toDataURL("image/png").split(",")[1];
+  }));
+  await page.getByLabel("Image files", { exact: true }).setInputFiles(
+    images.map((bytes, index) => ({ name: `image-${index + 1}.png`, mimeType: "image/png", buffer: Buffer.from(bytes, "base64") })),
+  );
+  await page.getByRole("button", { name: "Move image-2.png up" }).click();
+  await page.getByLabel("Page size").selectOption("image");
+  await page.getByRole("button", { name: "Create PDF" }).click();
+  const file = await download(page);
+  expect(file.name).toBe("images.pdf");
+  const output = await PDFDocument.load(file.bytes);
+  expect(output.getPages().map((item) => item.getSize())).toEqual([{ width: 30, height: 120 }, { width: 90, height: 45 }]);
+});
