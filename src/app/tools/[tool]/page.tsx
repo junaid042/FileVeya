@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, ShieldCheck } from "lucide-react";
 import { notFound } from "next/navigation";
-import { isToolId, toolIds, tools } from "@/tools/catalog";
+import { isToolId, toolIds, tools, type ToolId } from "@/tools/catalog";
 import { ToolIcon } from "@/components/tool-icon";
 import { Workbench } from "@/components/workbench";
 import { ImageStudio } from "@/tools/image/image-studio";
@@ -22,6 +22,18 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: tools[tool].name, description: tools[tool].description };
 }
 
+function ToolGuide({ tool }: { tool: ToolId }) {
+  const { title, steps } = tools[tool].guide;
+  return (
+    <section className="tool-guide" aria-labelledby="tool-guide-heading">
+      <h2 id="tool-guide-heading">{title}</h2>
+      <ol>
+        {steps.map((step) => <li key={step}>{step}</li>)}
+      </ol>
+    </section>
+  );
+}
+
 export default async function ToolPage({ params }: Props) {
   const { tool } = await params;
   if (!isToolId(tool)) notFound();
@@ -35,6 +47,7 @@ export default async function ToolPage({ params }: Props) {
           <div><h1>{tools[tool].name}</h1><p>{tools[tool].description}</p></div>
         </div>
         <ImageStudio purpose={tool === "resize-image" ? "resize" : "crop"} />
+        <ToolGuide tool={tool} />
       </main>
     );
   }
@@ -49,6 +62,7 @@ export default async function ToolPage({ params }: Props) {
       </div>
       <Workbench key={tool} id={tool} />
       <p className="workbench-privacy"><ShieldCheck size={17} aria-hidden="true" /> Files are processed on your device.</p>
+      <ToolGuide tool={tool} />
     </main>
   );
 }
