@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 
 const navigation = [
   { href: "/#tools", label: "Tools" },
+  { href: "/guides/", label: "Guides" },
   { href: "/about/", label: "About" },
   { href: "/privacy/", label: "Privacy" },
 ] as const;

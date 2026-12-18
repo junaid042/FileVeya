@@ -6,6 +6,7 @@ import { isToolId, toolIds, tools, type ToolId } from "@/tools/catalog";
 import { ToolIcon } from "@/components/tool-icon";
 import { Workbench } from "@/components/workbench";
 import { ImageStudio } from "@/tools/image/image-studio";
+import { guideForTool, guideHref, guides } from "@/lib/guides";
 import "../../image-studio.css";
 
 type Props = { params: Promise<{ tool: string }> };
@@ -24,12 +25,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 function ToolGuide({ tool }: { tool: ToolId }) {
   const { title, steps } = tools[tool].guide;
+  const related = guideForTool(tool);
   return (
     <section className="tool-guide" aria-labelledby="tool-guide-heading">
       <h2 id="tool-guide-heading">{title}</h2>
       <ol>
         {steps.map((step) => <li key={step}>{step}</li>)}
       </ol>
+      {related && <a className="tool-guide-related" href={guideHref(related)}>{guides[related].title}</a>}
     </section>
   );
 }

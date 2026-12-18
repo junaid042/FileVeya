@@ -31,6 +31,9 @@
 .content-prose section + section { margin-top: 24px; padding-top: 22px; border-top: 1px solid var(--border); }
 .content-prose h2 { color: var(--foreground); font-size: clamp(1.17rem, 2.8vw, 1.45rem); font-weight: 800; letter-spacing: -.035em; line-height: 1.3; }
 .content-prose p { margin-top: 8px; }
+.content-prose ol { margin-top: 9px; padding-inline-start: 1.3rem; list-style: decimal; }
+.content-prose li + li { margin-top: 7px; }
+.content-prose li::marker { color: var(--accent); font-weight: 750; }
 .content-prose :is(p, li) a {
   color: var(--accent);
   font-weight: 650;
@@ -40,9 +43,50 @@
 .content-related { padding: 14px 16px; border: 1px solid var(--border); border-radius: 10px; background: var(--card); }
 .content-prose .content-related { margin-top: 22px; }
 .content-actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 15px; }
+.content-prose > .content-actions { margin-top: 26px; }
+
+.guide-list { display: grid; gap: 12px; margin-top: 23px; }
+.guide-link {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 15px;
+  padding: 13px 22px 13px 16px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--card);
+}
+.guide-link:hover { border-color: var(--accent); }
+.guide-link h2 { font-size: clamp(1.12rem, 2.7vw, 1.46rem); line-height: 1.22; letter-spacing: -.038em; font-weight: 800; }
+.guide-link p { max-width: 67ch; margin-top: 5px; color: var(--secondary); font-size: 14px; line-height: 1.65; }
+.guide-link-arrow { color: var(--accent); }
+.guide-tool-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 13px; }
+.guide-tool-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 34px;
+  padding: 3px 9px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 700;
+}
+.guide-tool-links a:hover { border-color: var(--accent); }
+.tool-guide-related { display: inline-block; margin-top: 15px; color: var(--accent); font-size: 14px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 
 @media (max-width: 520px) {
   .content-page { padding-block: 19px 42px; }
   .content-heading { border-radius: 15px; }
   .content-prose { margin-top: 25px; }
+  .guide-list { margin-top: 15px; }
+  .guide-link { grid-template-columns: minmax(0, 1fr) auto; row-gap: 6px; padding: 13px; }
+  .guide-link .tool-artwork { grid-column: 1; grid-row: 1; width: 75px; height: 62px; justify-self: start; }
+  .guide-link .tool-artwork-sheet { width: 56px; height: 56px; }
+  .guide-link .tool-artwork-badge { width: 28px; height: 28px; border-radius: 8px; right: 0; bottom: 0; }
+  .guide-link .tool-artwork-badge svg { width: 15px; height: 15px; }
+  .guide-link > div { grid-column: 1 / -1; grid-row: 2; }
+  .guide-link-arrow { grid-column: 2; grid-row: 1; }
 }

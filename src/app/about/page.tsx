@@ -17,6 +17,7 @@ export default function AboutPage() {
         <section aria-labelledby="about-workflows">
           <h2 id="about-workflows">What you can do</h2>
           <p>Use FileVeya to combine receipts into one PDF, extract the pages you need from a longer document, or resize photos to meet a form’s upload limit. The tools are free to use without an account.</p>
+          <p>The <Link href="/guides/">PDF and image guides</Link> walk through practical examples.</p>
         </section>
         <section aria-labelledby="about-processing">
           <h2 id="about-processing">How processing works</h2>
