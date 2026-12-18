@@ -168,3 +168,40 @@ test("removes a JPEG comment and XMP packet while preserving format", async ({ p
   expect(output.bytes.includes("http://ns.adobe.com/xap/1.0/")).toBe(false);
   await expect(page.locator(".result img")).toHaveJSProperty("naturalWidth", 60);
 });
+
+test("crops and rotates the intended pixels clockwise", async ({ page }) => {
+  await page.goto("/tools/crop-rotate-image/");
+  const original = await page.evaluate(() => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 80;
+    canvas.height = 40;
+    const context = canvas.getContext("2d")!;
+    context.fillStyle = "#ff0000";
+    context.fillRect(0, 0, 80, 40);
+    context.fillStyle = "#00ff00";
+    context.fillRect(20, 0, 30, 20);
+    context.fillStyle = "#0000ff";
+    context.fillRect(20, 20, 30, 20);
+    return canvas.toDataURL("image/png").split(",")[1];
+  });
+  await page.getByLabel("Image file", { exact: true }).setInputFiles({ name: "colors.png", mimeType: "image/png", buffer: Buffer.from(original, "base64") });
+  await expect(page.getByLabel("Crop width (px)")).toHaveValue("80");
+  await page.getByLabel("Left (px)").fill("20");
+  await page.getByLabel("Crop width (px)").fill("30");
+  await page.getByLabel("Rotation").selectOption("90");
+  await page.getByRole("button", { name: "Apply crop and rotation" }).click();
+  const file = await download(page);
+  expect(file.bytes.readUInt32BE(16)).toBe(40);
+  expect(file.bytes.readUInt32BE(20)).toBe(30);
+  const image = page.locator(".result img");
+  await expect(image).toHaveJSProperty("naturalWidth", 40);
+  const colors = await image.evaluate((node: HTMLImageElement) => {
+    const canvas = document.createElement("canvas");
+    canvas.width = node.naturalWidth;
+    canvas.height = node.naturalHeight;
+    const context = canvas.getContext("2d")!;
+    context.drawImage(node, 0, 0);
+    return [5, 35].map((x) => Array.from(context.getImageData(x, 5, 1, 1).data));
+  });
+  expect(colors).toEqual([[0, 0, 255, 255], [0, 255, 0, 255]]);
+});

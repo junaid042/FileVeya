@@ -1,9 +1,12 @@
+import type { CropRect, Rotation } from "./image/crop";
+
 export type ImageFormat = "image/jpeg" | "image/webp" | "image/png";
 
 export type ImageOptions =
   | { mode: "quality" | "convert"; quality: number; format: ImageFormat }
   | { mode: "dimensions"; width: number; height: number; format: ImageFormat }
   | { mode: "target"; bytes: number; format: ImageFormat }
+  | { mode: "crop-rotate"; crop: CropRect; rotation: Rotation; format: ImageFormat }
   | { mode: "strip-metadata" };
 
 export type PdfSplitOptions =

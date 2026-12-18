@@ -1,4 +1,4 @@
-import { Combine, FileOutput, ListOrdered, Minimize2, Repeat2, Scan, Scissors, ShieldCheck } from "lucide-react";
+import { Combine, Crop, FileOutput, ListOrdered, Minimize2, Repeat2, Scan, Scissors, ShieldCheck } from "lucide-react";
 import { tools, type ToolId } from "@/tools/catalog";
 
 const icons = {
@@ -9,6 +9,7 @@ const icons = {
   "compress-image": Minimize2,
   "resize-image": Scan,
   "convert-image": Repeat2,
+  "crop-rotate-image": Crop,
   "remove-image-metadata": ShieldCheck,
 };
 

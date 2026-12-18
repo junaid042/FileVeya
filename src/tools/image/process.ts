@@ -1,5 +1,6 @@
 import { imageFormats, scaledDimensions, validDimensions, type ImageOptions, type ProcessResult, type Progress } from "../processing";
 import { decodeImage, encodeImage } from "./codec";
+import { rotatedSize, validCrop } from "./crop";
 
 export async function processImage(file: File, options: ImageOptions, progress: Progress): Promise<ProcessResult> {
   progress(10, "Reading image");
@@ -9,6 +10,10 @@ export async function processImage(file: File, options: ImageOptions, progress: 
   try {
     let width = options.mode === "dimensions" ? options.width : bitmap.width;
     let height = options.mode === "dimensions" ? options.height : bitmap.height;
+    if (options.mode === "crop-rotate") {
+      if (!validCrop(options.crop, bitmap.width, bitmap.height)) throw new Error("Choose a crop area within the image bounds.");
+      ({ width, height } = rotatedSize(options.crop, options.rotation));
+    }
     if (!validDimensions(width, height)) throw new Error("Enter dimensions within the supported pixel limits.");
 
     const surface = new OffscreenCanvas(width, height);
@@ -24,7 +29,14 @@ export async function processImage(file: File, options: ImageOptions, progress: 
         context.fillRect(0, 0, width, height);
       }
       context.imageSmoothingQuality = "high";
-      context.drawImage(bitmap, 0, 0, width, height);
+      if (options.mode === "crop-rotate") {
+        const { crop, rotation } = options;
+        context.save();
+        context.translate(width / 2, height / 2);
+        context.rotate(rotation * Math.PI / 180);
+        context.drawImage(bitmap, crop.x, crop.y, crop.width, crop.height, -crop.width / 2, -crop.height / 2, crop.width, crop.height);
+        context.restore();
+      } else context.drawImage(bitmap, 0, 0, width, height);
     };
     const encode = (quality: number) => encodeImage(surface, format, quality);
 
@@ -69,7 +81,10 @@ export async function processImage(file: File, options: ImageOptions, progress: 
     }
 
     progress(95, "Preparing download");
-    const suffix = { quality: "compressed", convert: "converted", dimensions: "resized", target: "resized", "strip-metadata": "clean" }[options.mode];
+    const suffix = {
+      quality: "compressed", convert: "converted", dimensions: "resized", target: "resized",
+      "strip-metadata": "clean", "crop-rotate": "edited",
+    }[options.mode];
     const stem = file.name.replace(/\.[^.]+$/, "") || "image";
     return { blob, name: `${stem}-${suffix}.${imageFormats[format].ext}`, width, height };
   } finally {

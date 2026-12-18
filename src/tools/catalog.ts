@@ -48,6 +48,13 @@ export const tools = {
     description: "Convert a PNG, JPEG, or WebP image to a different format at its original dimensions.",
     action: "Convert image",
   },
+  "crop-rotate-image": {
+    name: "Crop & Rotate Image",
+    category: "Image",
+    tone: "blue",
+    description: "Crop an image to a selected area, rotate it in 90-degree steps, or do both.",
+    action: "Apply crop and rotation",
+  },
   "remove-image-metadata": {
     name: "Remove Image Metadata",
     category: "Image",
