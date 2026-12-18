@@ -137,3 +137,34 @@ test("converts a PNG to JPEG without changing its dimensions", async ({ page }) 
   await expect(page.locator(".result img")).toHaveJSProperty("naturalWidth", 480);
   await expect(page.locator(".result img")).toHaveJSProperty("naturalHeight", 320);
 });
+
+test("removes a JPEG comment and XMP packet while preserving format", async ({ page }) => {
+  await page.goto("/tools/remove-image-metadata/");
+  const original = await page.evaluate(() => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 60;
+    canvas.height = 40;
+    return canvas.toDataURL("image/jpeg").split(",")[1];
+  });
+  function jpegSegment(marker: number, payload: string) {
+    const body = Buffer.from(payload);
+    const header = Buffer.from([0xff, marker, 0, 0]);
+    header.writeUInt16BE(body.length + 2, 2);
+    return Buffer.concat([header, body]);
+  }
+  const jpeg = Buffer.from(original, "base64");
+  const input = Buffer.concat([
+    jpeg.subarray(0, 2),
+    jpegSegment(0xfe, "private fixture comment"),
+    jpegSegment(0xe1, "http://ns.adobe.com/xap/1.0/\0<x:xmpmeta>private XMP fixture</x:xmpmeta>"),
+    jpeg.subarray(2),
+  ]);
+  await page.getByLabel("Image file", { exact: true }).setInputFiles({ name: "tagged.jpg", mimeType: "image/jpeg", buffer: input });
+  await page.getByRole("button", { name: "Remove metadata" }).click();
+  const output = await download(page);
+  expect(output.name).toBe("tagged-clean.jpg");
+  expect(Array.from(output.bytes.subarray(0, 3))).toEqual([255, 216, 255]);
+  expect(output.bytes.includes("private fixture comment")).toBe(false);
+  expect(output.bytes.includes("http://ns.adobe.com/xap/1.0/")).toBe(false);
+  await expect(page.locator(".result img")).toHaveJSProperty("naturalWidth", 60);
+});

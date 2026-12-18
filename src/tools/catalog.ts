@@ -48,6 +48,13 @@ export const tools = {
     description: "Convert a PNG, JPEG, or WebP image to a different format at its original dimensions.",
     action: "Convert image",
   },
+  "remove-image-metadata": {
+    name: "Remove Image Metadata",
+    category: "Image",
+    tone: "green",
+    description: "Remove original metadata such as camera details, GPS coordinates, and comments from a PNG, JPEG, or WebP image.",
+    action: "Remove metadata",
+  },
 } as const;
 
 export type ToolId = keyof typeof tools;

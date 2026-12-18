@@ -3,7 +3,8 @@ import { decodeImage, encodeImage } from "./codec";
 
 export async function processImage(file: File, options: ImageOptions, progress: Progress): Promise<ProcessResult> {
   progress(10, "Reading image");
-  const { bitmap } = await decodeImage(file);
+  const { bitmap, format: sourceFormat } = await decodeImage(file);
+  const format = options.mode === "strip-metadata" ? sourceFormat : options.format;
   let canvas: OffscreenCanvas | undefined;
   try {
     let width = options.mode === "dimensions" ? options.width : bitmap.width;
@@ -12,31 +13,31 @@ export async function processImage(file: File, options: ImageOptions, progress: 
 
     const surface = new OffscreenCanvas(width, height);
     canvas = surface;
-    const context = surface.getContext("2d", { alpha: options.format !== "image/jpeg" });
+    const context = surface.getContext("2d", { alpha: format !== "image/jpeg" });
     if (!context) throw new Error("Could not create an image canvas.");
     const draw = () => {
       if (surface.width !== width) surface.width = width;
       if (surface.height !== height) surface.height = height;
       context.clearRect(0, 0, width, height);
-      if (options.format === "image/jpeg") {
+      if (format === "image/jpeg") {
         context.fillStyle = "#fff";
         context.fillRect(0, 0, width, height);
       }
       context.imageSmoothingQuality = "high";
       context.drawImage(bitmap, 0, 0, width, height);
     };
-    const encode = (quality: number) => encodeImage(surface, options.format, quality);
+    const encode = (quality: number) => encodeImage(surface, format, quality);
 
     progress(35, "Encoding image");
     draw();
-    let blob = await encode("quality" in options ? options.quality : 0.92);
+    let blob = await encode("quality" in options ? options.quality : options.mode === "strip-metadata" ? 0.98 : 0.92);
     if (options.mode === "target") {
       const target = options.bytes;
       if (!Number.isSafeInteger(target) || target <= 0) throw new Error("Enter a valid target file size.");
       // Try quality first at each size, then reduce dimensions if required.
       for (let attempt = 0; blob.size > target && attempt < 20; attempt++) {
         progress(40 + attempt * 2, "Fitting target file size");
-        if (options.format !== "image/png") {
+        if (format !== "image/png") {
           const smallest = await encode(0.08);
           if (smallest.size < blob.size) blob = smallest;
           if (smallest.size <= target) {
@@ -68,9 +69,9 @@ export async function processImage(file: File, options: ImageOptions, progress: 
     }
 
     progress(95, "Preparing download");
-    const suffix = { quality: "compressed", convert: "converted", dimensions: "resized", target: "resized" }[options.mode];
+    const suffix = { quality: "compressed", convert: "converted", dimensions: "resized", target: "resized", "strip-metadata": "clean" }[options.mode];
     const stem = file.name.replace(/\.[^.]+$/, "") || "image";
-    return { blob, name: `${stem}-${suffix}.${imageFormats[options.format].ext}`, width, height };
+    return { blob, name: `${stem}-${suffix}.${imageFormats[format].ext}`, width, height };
   } finally {
     bitmap.close();
     if (canvas) {
