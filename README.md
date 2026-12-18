@@ -10,9 +10,9 @@ FileVeya is a free, open-source set of PDF and image tools that processes files 
 | Reorder PDF Pages | Shows a preview link for each page. Move pages with the arrows or enter a complete page sequence. |
 | Images to PDF | Creates a PDF with one JPEG, PNG, or WebP image per page. Choose A4, US Letter, or a page sized to each image. |
 | Compress Image | Re-encodes one PNG, JPEG, or WebP as JPEG or WebP at the selected quality. The result shows the actual change in file size. |
-| Resize Image | Resizes to exact pixel dimensions with optional aspect ratio locking, or fits an image under a maximum file size in JPEG, WebP, or PNG. |
+| Resize Image | Resizes by pixels, percentage, or social presets. Includes a live preview, crop and rotation controls, and an optional export size limit. |
 | Convert Image | Converts between PNG, JPEG, and WebP while retaining the displayed dimensions. |
-| Crop & Rotate Image | Crops with a visual selection or exact coordinates and rotates in 90-degree steps. |
+| Crop & Rotate Image | Opens a crop editor with draggable handles, aspect-ratio presets, and exact coordinates. Rotates in 90-degree steps. |
 | Remove Image Metadata | Re-encodes the displayed image in its original format to remove source GPS, camera data, and comments. |
 
 ## Run locally
@@ -66,7 +66,9 @@ Use a current browser with Web Workers, `createImageBitmap`, and `OffscreenCanva
 
 Encrypted PDFs require unlocked copies. Merge, split, and extract copy pages into new documents, so bookmarks and interactive forms may be omitted or lose functionality. Reordering retains the original page references and document structure, but saving an edited PDF can invalidate digital signatures.
 
-Target-size mode treats the entered kilobytes as 1,024 bytes each. It tests quality where supported and reduces dimensions as needed. JPEG output fills transparent areas with white. Image tools operate on a still frame. The browser’s encoder can add its own technical tags even after source metadata is removed. Re-encoding can also change quality or increase file size.
+The resize and crop workspaces accept up to 20 images within the 50 MB input limit. Choose each thumbnail to edit it individually, then export one image or all images in a ZIP. Batch downloads are limited to 180 MB of encoded image data.
+
+The optional export limit uses 1,024 bytes per KB and 1,024 KB per MB. It tests quality where supported and may reduce the requested dimensions to fit. JPEG output fills transparent areas with white. Image tools operate on a still frame. The browser’s encoder can add its own technical tags even after source metadata is removed. Re-encoding can also change quality or increase file size.
 
 ## License
 
