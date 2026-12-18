@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { Layers2, Moon, Sun } from "lucide-react";
+import { Moon, Sun } from "lucide-react";
 import { ThemeProvider, useTheme } from "next-themes";
 import { Button } from "@/components/ui/button";
 
@@ -14,7 +15,12 @@ const navigation = [
 ] as const;
 
 export function Brand() {
-  return <Link href="/" className="brand"><span><Layers2 size={20} aria-hidden="true" /></span>FileVeya</Link>;
+  return (
+    <Link href="/" className="brand" aria-label="FileVeya home">
+      <Image className="brand-mark" src="/icon.svg" width={38} height={38} alt="" unoptimized />
+      <span className="brand-wordmark">File<span>Veya</span></span>
+    </Link>
+  );
 }
 
 function ThemeToggle() {
