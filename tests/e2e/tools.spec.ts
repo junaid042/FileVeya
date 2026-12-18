@@ -1,0 +1,127 @@
+import { readFile } from "node:fs/promises";
+import { expect, test, type Page } from "@playwright/test";
+import { PDFDocument } from "pdf-lib";
+
+async function makePdf(name: string, width: number) {
+  const pdf = await PDFDocument.create();
+  pdf.addPage([width, 200]);
+  return { name, mimeType: "application/pdf", buffer: Buffer.from(await pdf.save()) };
+}
+
+async function imageFixture(page: Page, name = "photo.png") {
+  const png = await page.evaluate(() => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 480;
+    canvas.height = 320;
+    const context = canvas.getContext("2d")!;
+    const pixels = context.createImageData(480, 320);
+    let seed = 12345;
+    for (let i = 0; i < pixels.data.length; i += 4) {
+      for (let channel = 0; channel < 3; channel++) {
+        seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+        pixels.data[i + channel] = seed >>> 24;
+      }
+      pixels.data[i + 3] = 255;
+    }
+    context.putImageData(pixels, 0, 0);
+    return canvas.toDataURL("image/png").split(",")[1];
+  });
+  return { name, mimeType: "image/png", buffer: Buffer.from(png, "base64") };
+}
+
+async function download(page: Page) {
+  const pending = page.waitForEvent("download");
+  await page.getByRole("link", { name: "Download" }).click();
+  const file = await pending;
+  return { name: file.suggestedFilename(), bytes: await readFile(await file.path()) };
+}
+
+test("homepage filters, persists theme, and fits a mobile viewport", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Simple tools. Private files.");
+  await page.getByRole("button", { name: "PDF", exact: true }).click();
+  await expect(page.getByRole("link", { name: /Merge PDFs/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Resize Image/ })).toHaveCount(0);
+  await page.getByRole("button", { name: "Image", exact: true }).click();
+  await expect(page.getByRole("link", { name: /Resize Image/ })).toBeVisible();
+  await page.getByRole("button", { name: "Toggle color theme" }).click();
+  await expect(page.locator("html")).toHaveClass("dark");
+  await page.reload();
+  await expect(page.locator("html")).toHaveClass("dark");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
+  await page.getByRole("link", { name: /Resize Image/ }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Resize Image" })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
+});
+
+test("merge downloads reordered pages without uploading data", async ({ page }) => {
+  const requests: string[] = [];
+  page.on("request", (request) => {
+    if (!request.url().startsWith("http://localhost:4173/") || !["GET", "HEAD"].includes(request.method()) || request.postData()) {
+      requests.push(`${request.method()} ${request.url()}`);
+    }
+  });
+  await page.goto("/tools/merge-pdf/");
+  expect(page.workers()).toHaveLength(0);
+  await page.getByLabel("PDF files", { exact: true }).setInputFiles([await makePdf("first.pdf", 220), await makePdf("second.pdf", 320)]);
+  await expect(page.getByRole("link", { name: /Preview first.pdf/ })).toBeVisible();
+  await page.getByRole("button", { name: "Move second.pdf up" }).click();
+  const pendingWorker = page.waitForEvent("worker");
+  await page.getByRole("button", { name: "Merge PDFs" }).click();
+  await pendingWorker;
+  const file = await download(page);
+  const pdf = await PDFDocument.load(file.bytes);
+  expect(pdf.getPages().map((item) => item.getWidth())).toEqual([320, 220]);
+  expect(file.name).toBe("merged.pdf");
+  expect(requests).toEqual([]);
+});
+
+test("compresses a valid image to smaller WebP bytes", async ({ page }) => {
+  await page.goto("/tools/compress-image/");
+  const fixture = await imageFixture(page);
+  const data = await page.evaluateHandle(({ bytes, name }) => {
+    const transfer = new DataTransfer();
+    const decoded = Uint8Array.from(atob(bytes), (character) => character.charCodeAt(0));
+    transfer.items.add(new File([decoded], name, { type: "image/png" }));
+    return transfer;
+  }, { bytes: fixture.buffer.toString("base64"), name: fixture.name });
+  await page.locator(".drop-zone").dispatchEvent("drop", { dataTransfer: data });
+  await expect(page.getByText(/480 × 320 px/)).toBeVisible();
+  await page.getByRole("button", { name: "Compress image" }).click();
+  const file = await download(page);
+  expect(file.name).toBe("photo-compressed.webp");
+  expect(file.bytes.toString("ascii", 8, 12)).toBe("WEBP");
+  expect(file.bytes.length).toBeLessThan(fixture.buffer.length);
+});
+
+test("resizes to exact dimensions and then to a verified file-size limit", async ({ page }) => {
+  await page.goto("/tools/resize-image/");
+  await page.getByLabel("Image file", { exact: true }).setInputFiles(await imageFixture(page));
+  await expect(page.getByLabel("Width (px)")).toHaveValue("480");
+  await page.getByLabel("Width (px)").fill("120");
+  await expect(page.getByLabel("Height (px)")).toHaveValue("80");
+  await page.getByLabel("Output format").selectOption("image/png");
+  await page.getByRole("button", { name: "Resize image" }).click();
+  const exact = await download(page);
+  expect(exact.bytes.readUInt32BE(16)).toBe(120);
+  expect(exact.bytes.readUInt32BE(20)).toBe(80);
+
+  await page.getByLabel("Resize by").selectOption("target");
+  await page.getByLabel("Maximum file size (KB)").fill("1");
+  await page.getByRole("button", { name: "Resize image" }).click();
+  const targeted = await download(page);
+  expect(targeted.bytes.length).toBeLessThanOrEqual(1024);
+});
+
+test("shows a recoverable error for a corrupt image", async ({ page }) => {
+  await page.goto("/tools/compress-image/");
+  await page.getByLabel("Image file", { exact: true }).setInputFiles({
+    name: "bad.png", mimeType: "image/png", buffer: Buffer.from("invalid"),
+  });
+  await page.getByRole("button", { name: "Compress image" }).click();
+  await expect(page.getByRole("main").getByRole("alert")).toContainText("could not be opened");
+  await page.getByLabel("Image file", { exact: true }).setInputFiles(await imageFixture(page));
+  await page.getByRole("button", { name: "Compress image" }).click();
+  await expect(page.getByRole("link", { name: "Download" })).toBeVisible();
+});

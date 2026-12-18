@@ -1,0 +1,39 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { ArrowLeft, ShieldCheck } from "lucide-react";
+import { notFound } from "next/navigation";
+import { isToolId, toolIds, tools } from "@/tools/catalog";
+import { ToolIcon } from "@/components/tool-icon";
+import { Workbench } from "@/components/workbench";
+
+type Props = { params: Promise<{ tool: string }> };
+
+export const dynamicParams = false;
+
+export function generateStaticParams() {
+  return toolIds.map((tool) => ({ tool }));
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { tool } = await params;
+  if (!isToolId(tool)) return {};
+  return { title: tools[tool].name, description: tools[tool].description };
+}
+
+export default async function ToolPage({ params }: Props) {
+  const { tool } = await params;
+  if (!isToolId(tool)) notFound();
+
+  return (
+    <main id="main" className="shell tool-page">
+      <Link className="back-link" href="/#tools"><ArrowLeft size={16} aria-hidden="true" /> All tools</Link>
+      <div className="tool-heading">
+        <ToolIcon id={tool} />
+        <h1>{tools[tool].name}</h1>
+        <p>{tools[tool].description}</p>
+      </div>
+      <Workbench key={tool} id={tool} />
+      <p className="workbench-privacy"><ShieldCheck size={17} aria-hidden="true" /> Files are processed on your device.</p>
+    </main>
+  );
+}

@@ -1,0 +1,32 @@
+export type ImageFormat = "image/jpeg" | "image/webp" | "image/png";
+
+export type ImageOptions =
+  | { mode: "quality"; quality: number; format: ImageFormat }
+  | { mode: "dimensions"; width: number; height: number; format: ImageFormat }
+  | { mode: "target"; bytes: number; format: ImageFormat };
+
+export type ProcessResult = { blob: Blob; name: string; width?: number; height?: number; pages?: number };
+export type WorkerReply =
+  | { type: "progress"; percent: number; label: string }
+  | { type: "done"; result: ProcessResult }
+  | { type: "error"; message: string };
+
+export type Progress = (percent: number, label: string) => void;
+
+export const imageFormats = {
+  "image/jpeg": { label: "JPEG", ext: "jpg" },
+  "image/webp": { label: "WebP", ext: "webp" },
+  "image/png": { label: "PNG", ext: "png" },
+} satisfies Record<ImageFormat, { label: string; ext: string }>;
+
+export const maxImagePixels = 40_000_000;
+export const maxImageSide = 16_384;
+
+export function validDimensions(width: number, height: number) {
+  return [width, height].every((side) => Number.isInteger(side) && side > 0 && side <= maxImageSide)
+    && width * height <= maxImagePixels;
+}
+
+export function scaledDimensions(width: number, height: number, factor: number) {
+  return { width: Math.max(1, Math.round(width * factor)), height: Math.max(1, Math.round(height * factor)) };
+}

@@ -1,0 +1,31 @@
+export const tools = {
+  "merge-pdf": {
+    name: "Merge PDFs",
+    category: "PDF",
+    tone: "violet",
+    description: "Combine multiple PDF files into a single document in the order you choose.",
+    action: "Merge PDFs",
+  },
+  "compress-image": {
+    name: "Compress Image",
+    category: "Image",
+    tone: "blue",
+    description: "Reduce image file size with adjustable quality and modern output formats.",
+    action: "Compress image",
+  },
+  "resize-image": {
+    name: "Resize Image",
+    category: "Image",
+    tone: "green",
+    description: "Resize an image to specific dimensions or fit it beneath a target file size.",
+    action: "Resize image",
+  },
+} as const;
+
+export type ToolId = keyof typeof tools;
+export const toolIds = Object.keys(tools) as ToolId[];
+export const toolHref = (id: ToolId) => `/tools/${id}/`;
+
+export function isToolId(id: string): id is ToolId {
+  return Object.hasOwn(tools, id);
+}
