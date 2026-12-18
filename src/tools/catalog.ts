@@ -6,6 +6,13 @@ export const tools = {
     description: "Combine multiple PDF files into a single document in the order you choose.",
     action: "Merge PDFs",
   },
+  "extract-pdf": {
+    name: "Extract PDF Pages",
+    category: "PDF",
+    tone: "violet",
+    description: "Save selected pages or page ranges from a PDF as a new document.",
+    action: "Extract pages",
+  },
   "compress-image": {
     name: "Compress Image",
     category: "Image",

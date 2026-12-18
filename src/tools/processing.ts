@@ -5,7 +5,8 @@ export type ImageOptions =
   | { mode: "dimensions"; width: number; height: number; format: ImageFormat }
   | { mode: "target"; bytes: number; format: ImageFormat };
 
-export type ToolOptions = ImageOptions;
+export type PdfPageOptions = { mode: "extract"; pages: string };
+export type ToolOptions = ImageOptions | PdfPageOptions;
 export type ToolRequest<Options = ToolOptions> = { files: File[]; options: Options };
 export type ToolSettingsProps = {
   file: File;
