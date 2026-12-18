@@ -52,7 +52,10 @@ test("homepage filters, persists theme, and fits a mobile viewport", async ({ pa
   await page.reload();
   await expect(page.locator("html")).toHaveClass("dark");
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
+  const navigation = page.waitForResponse((response) =>
+    response.request().resourceType() === "document" && new URL(response.url()).pathname === "/tools/resize-image/");
   await page.getByRole("link", { name: /Resize Image/ }).click();
+  expect((await navigation).ok()).toBe(true);
   await expect(page.getByRole("heading", { level: 1, name: "Resize Image" })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
 });

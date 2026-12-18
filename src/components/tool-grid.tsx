@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { ArrowUpRight } from "lucide-react";
-import Link from "next/link";
 import { ToolIcon } from "@/components/tool-icon";
 import { toolHref, toolIds, tools } from "@/tools/catalog";
 
@@ -21,11 +20,11 @@ export function ToolGrid() {
       </div>
       <div className="tool-grid">
         {toolIds.filter((id) => filter === "All tools" || tools[id].category === filter).map((id) => (
-          <Link href={toolHref(id)} className="tool-card" key={id}>
+          <a href={toolHref(id)} className="tool-card" key={id}>
             <div className="card-top"><ToolIcon id={id} /><ArrowUpRight size={18} aria-hidden="true" /></div>
             <h3>{tools[id].name}</h3>
             <p>{tools[id].description}</p>
-          </Link>
+          </a>
         ))}
       </div>
     </section>
