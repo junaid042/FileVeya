@@ -13,6 +13,13 @@ export const tools = {
     description: "Save selected pages or page ranges from a PDF as a new document.",
     action: "Extract pages",
   },
+  "reorder-pdf": {
+    name: "Reorder PDF Pages",
+    category: "PDF",
+    tone: "blue",
+    description: "Arrange the pages of a PDF in a new order and download the updated document.",
+    action: "Save reordered PDF",
+  },
   "compress-image": {
     name: "Compress Image",
     category: "Image",

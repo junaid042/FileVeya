@@ -240,6 +240,11 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .progress-block > div { display: flex; justify-content: space-between; width: 100%; font-size: 13px; }
 .progress-block progress { width: 100%; }
 .result { background: var(--hero); }
+.page-order-list { margin-block: 10px; }
+.page-order-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; }
+.page-preview-link { display: flex; align-items: center; width: fit-content; gap: 6px; font-size: 13px; font-weight: 700; }
+.page-preview-link:hover { color: var(--accent); }
+.order-reset { margin-top: 6px; }
 
 @media (max-width: 740px) {
   .shell { width: calc(100% - 36px); }

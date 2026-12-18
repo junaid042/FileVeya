@@ -18,3 +18,9 @@ export function parsePageGroups(selection: string, pageCount: number) {
     return group;
   });
 }
+
+export function parsePageOrder(selection: string, pageCount: number) {
+  const indices = parsePageGroups(selection, pageCount).flat();
+  if (indices.length !== pageCount) throw new Error(`Include all ${pageCount} pages exactly once.`);
+  return indices;
+}
