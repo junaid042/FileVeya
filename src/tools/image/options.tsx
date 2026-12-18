@@ -32,7 +32,7 @@ export function ImageSettings({ compress, dimensions, disabled, onSubmit }: {
   }
 
   return (
-    <form id="image-settings" className="settings" onSubmit={(event) => {
+    <form id="tool-settings" className="settings" onSubmit={(event) => {
       event.preventDefault();
       setError("");
       if (compress) onSubmit({ mode: "quality", quality: quality / 100, format });

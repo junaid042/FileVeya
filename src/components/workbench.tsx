@@ -6,8 +6,8 @@ import { ImagePreview, PdfPreview, useObjectUrl } from "@/components/file-previe
 import { Button } from "@/components/ui/button";
 import { formatBytes } from "@/lib/utils";
 import { tools, type ToolId } from "@/tools/catalog";
-import { ImageSettings } from "@/tools/image/options";
-import type { ImageOptions, ProcessResult, WorkerReply } from "@/tools/processing";
+import { workspaces } from "@/tools/workspaces";
+import type { ProcessResult, ToolOptions, ToolRequest, WorkerReply } from "@/tools/processing";
 
 const imageTypes = /\.(png|jpe?g|webp)$/i;
 const imageMime = /^(image\/(png|jpeg|webp))$/;
@@ -34,7 +34,11 @@ function Result({ result, sourceSize }: { result: ProcessResult; sourceSize: num
 }
 
 export function Workbench({ id }: { id: ToolId }) {
-  const isPdf = id === "merge-pdf";
+  const { input, multiple = false, minFiles = 1, orderLabel, Settings, createWorker } = workspaces[id];
+  const isPdf = input === "pdf";
+  const fileLabel = isPdf ? "PDF" : "image";
+  const accept = isPdf ? ".pdf,application/pdf" : ".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp";
+  const limit = isPdf ? 150 : 50;
   const [files, setFiles] = useState<SelectedFile[]>([]);
   const [dimensions, setDimensions] = useState<{ width: number; height: number }>();
   const [dragging, setDragging] = useState(false);
@@ -60,15 +64,15 @@ export function Workbench({ id }: { id: ToolId }) {
 
   function addFiles(incoming: File[]) {
     if (workerRef.current || !incoming.length) return;
-    if (!isPdf && incoming.length !== 1) return setError("Choose one image at a time.");
+    if (!multiple && incoming.length !== 1) return setError(`Choose one ${fileLabel} at a time.`);
     const invalid = incoming.find((file) => !file.size || (isPdf
       ? file.type !== "application/pdf" && !/\.pdf$/i.test(file.name)
       : !imageMime.test(file.type) && !imageTypes.test(file.name)));
     if (invalid) return setError(`“${invalid.name}” is empty or has an unsupported file type.`);
     const entries = incoming.map((file) => ({ file, key: ++fileKey.current }));
-    const next = isPdf ? [...files, ...entries] : entries;
-    if (next.reduce((total, { file }) => total + file.size, 0) > (isPdf ? 150 : 50) * mib) {
-      return setError(isPdf ? "Choose up to 150 MB of PDFs per merge." : "Choose an image up to 50 MB.");
+    const next = multiple ? [...files, ...entries] : entries;
+    if (next.reduce((total, { file }) => total + file.size, 0) > limit * mib) {
+      return setError(`Choose up to ${limit} MB ${multiple ? "of files in total" : "per file"}.`);
     }
     replaceFiles(next);
   }
@@ -87,15 +91,13 @@ export function Workbench({ id }: { id: ToolId }) {
     setProgress(undefined);
   }
 
-  function start(options?: ImageOptions) {
-    if (workerRef.current) return;
+  function start(options?: ToolOptions) {
+    if (workerRef.current || files.length < minFiles) return;
     setError("");
     setStatus("");
     setResult(undefined);
     try {
-      const worker = isPdf
-        ? new Worker(new URL("../tools/merge-pdf/worker.ts", import.meta.url))
-        : new Worker(new URL("../tools/image/worker.ts", import.meta.url));
+      const worker = createWorker();
       workerRef.current = worker;
       setProgress({ percent: 0, label: "Starting" });
       const fail = (message: string) => { stop(); setError(message); };
@@ -110,7 +112,8 @@ export function Workbench({ id }: { id: ToolId }) {
           setStatus("Processing complete. Your download is ready.");
         }
       };
-      worker.postMessage(isPdf ? files.map(({ file }) => file) : { file: files[0].file, options });
+      const request: ToolRequest<ToolOptions | undefined> = { files: files.map(({ file }) => file), options };
+      worker.postMessage(request);
     } catch {
       stop();
       setError("Could not start the browser worker. Reload the page and try again.");
@@ -125,31 +128,30 @@ export function Workbench({ id }: { id: ToolId }) {
         onDragLeave={(event) => { event.preventDefault(); if (--dragDepth.current <= 0) { dragDepth.current = 0; setDragging(false); } }}
         onDrop={(event) => { event.preventDefault(); dragDepth.current = 0; setDragging(false); addFiles(Array.from(event.dataTransfer.files)); }}>
         <span className="upload-icon"><UploadCloud size={24} aria-hidden="true" /></span>
-        <h2>{isPdf ? "Drop PDF files here" : "Drop an image here"}</h2>
-        <p>{isPdf ? "PDF · up to 150 MB total" : "JPEG, PNG, or WebP · up to 50 MB"}</p>
-        <input ref={fileInput} type="file" hidden aria-label={isPdf ? "PDF files" : "Image file"}
-          accept={isPdf ? ".pdf,application/pdf" : ".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"}
-          multiple={isPdf} disabled={busy} onChange={(event) => {
+        <h2>{multiple ? `Drop ${fileLabel} files here` : `Drop ${isPdf ? "a" : "an"} ${fileLabel} here`}</h2>
+        <p>{isPdf ? "PDF" : "JPEG, PNG, or WebP"} · up to {limit} MB{multiple && " total"}</p>
+        <input ref={fileInput} type="file" hidden aria-label={`${isPdf ? "PDF" : "Image"} ${multiple ? "files" : "file"}`}
+          accept={accept} multiple={multiple} disabled={busy} onChange={(event) => {
             addFiles(Array.from(event.target.files ?? []));
             event.target.value = "";
           }} />
         <Button type="button" variant="outline" disabled={busy} onClick={() => fileInput.current?.click()}>
-          {isPdf ? "Choose PDFs" : "Choose image"}
+          Choose {fileLabel}{multiple && "s"}
         </Button>
       </div>
 
       {files.length > 0 && <>
-        <div className="queue-heading"><h2>{isPdf ? "Merge order" : "Selected image"}</h2>
-          {isPdf && <p>Use the arrows to reorder files.</p>}
+        <div className="queue-heading"><h2>{orderLabel ?? `Selected ${fileLabel}`}</h2>
+          {multiple && <p>Use the arrows to reorder files.</p>}
         </div>
         <ol className="file-list">
           {files.map(({ file, key }, index) => <li className="file-row" key={key}>
             <span className="file-thumb">{isPdf ? <PdfPreview file={file} /> :
-              <ImagePreview file={file} onDimensions={(width, height) => setDimensions({ width, height })} />}</span>
+              <ImagePreview file={file} onDimensions={multiple ? undefined : (width, height) => setDimensions({ width, height })} />}</span>
             <div className="file-label"><strong title={file.name}>{file.name}</strong>
               <span>{formatBytes(file.size)}{!isPdf && dimensions && ` · ${dimensions.width} × ${dimensions.height} px`}</span></div>
             <div className="file-actions">
-              {isPdf && <>
+              {multiple && <>
                 <Button type="button" variant="ghost" size="icon" disabled={busy || index === 0} aria-label={`Move ${file.name} up`} onClick={() => move(index, -1)}><ArrowUp /></Button>
                 <Button type="button" variant="ghost" size="icon" disabled={busy || index === files.length - 1} aria-label={`Move ${file.name} down`} onClick={() => move(index, 1)}><ArrowDown /></Button>
               </>}
@@ -158,16 +160,16 @@ export function Workbench({ id }: { id: ToolId }) {
             </div>
           </li>)}
         </ol>
-        {!isPdf && <ImageSettings key={files[0].key} compress={id === "compress-image"} dimensions={dimensions} disabled={busy} onSubmit={start} />}
-        {isPdf && files.length === 1 && <p className="settings-note">Add one more PDF to start a merge.</p>}
+        {Settings && <Settings key={multiple ? id : files[0].key} file={files[0].file} dimensions={dimensions} disabled={busy} onSubmit={start} />}
+        {files.length < minFiles && <p className="settings-note">Add one more {fileLabel} to continue.</p>}
         {progress ? (
           <div className="progress-block">
             <div><label htmlFor="job-progress">{progress.label}</label><span>{progress.percent}%</span></div>
             <progress id="job-progress" max={100} value={progress.percent} />
             <Button type="button" variant="outline" onClick={() => { stop(); setStatus("Processing canceled."); }}>Cancel</Button>
           </div>
-        ) : isPdf ? <Button type="button" size="lg" disabled={files.length < 2} onClick={() => start()}>{tools[id].action}</Button>
-          : <Button type="submit" size="lg" form="image-settings">{tools[id].action}</Button>}
+        ) : Settings ? <Button type="submit" size="lg" form="tool-settings" disabled={files.length < minFiles}>{tools[id].action}</Button>
+          : <Button type="button" size="lg" disabled={files.length < minFiles} onClick={() => start()}>{tools[id].action}</Button>}
       </>}
       {error && <p className="error-message" role="alert">{error}</p>}
       <p className="sr-only" role="status">{status}</p>

@@ -1,6 +1,6 @@
 import { processImage } from "./process";
-import type { ImageOptions } from "../processing";
+import type { ImageOptions, ToolRequest } from "../processing";
 import { runJob } from "../worker-job";
 
-self.onmessage = ({ data }: MessageEvent<{ file: File; options: ImageOptions }>) =>
-  void runJob((progress) => processImage(data.file, data.options, progress));
+self.onmessage = ({ data }: MessageEvent<ToolRequest<ImageOptions>>) =>
+  void runJob((progress) => processImage(data.files[0], data.options, progress));

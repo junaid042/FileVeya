@@ -5,6 +5,15 @@ export type ImageOptions =
   | { mode: "dimensions"; width: number; height: number; format: ImageFormat }
   | { mode: "target"; bytes: number; format: ImageFormat };
 
+export type ToolOptions = ImageOptions;
+export type ToolRequest<Options = ToolOptions> = { files: File[]; options: Options };
+export type ToolSettingsProps = {
+  file: File;
+  dimensions?: { width: number; height: number };
+  disabled: boolean;
+  onSubmit: (options: ToolOptions) => void;
+};
+
 export type ProcessResult = { blob: Blob; name: string; width?: number; height?: number; pages?: number };
 export type WorkerReply =
   | { type: "progress"; percent: number; label: string }
