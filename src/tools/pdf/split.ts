@@ -1,8 +1,8 @@
-import { Zip, ZipPassThrough } from "fflate";
 import type { PDFDocument } from "pdf-lib";
 import type { PdfSplitOptions, Progress } from "../processing";
 import { copyPdfPages, serializePdf } from "./document";
 import { parsePageGroups } from "./page-selection";
+import { createZipArchive } from "../zip-archive";
 
 const maxParts = 500;
 const maxOutputBytes = 300 * 1024 ** 2;
@@ -25,11 +25,7 @@ function getGroups(options: PdfSplitOptions, count: number) {
 export async function splitPdf(source: PDFDocument, stem: string, options: PdfSplitOptions, progress: Progress) {
   const groups = getGroups(options, source.getPageCount());
   const { PDFDocument } = await import("pdf-lib");
-  const chunks: BlobPart[] = [];
-  const zip = new Zip((error, chunk) => {
-    if (error) throw error;
-    chunks.push(chunk);
-  });
+  const zip = createZipArchive();
   let size = 0;
   try {
     for (const [index, group] of groups.entries()) {
@@ -40,13 +36,10 @@ export async function splitPdf(source: PDFDocument, stem: string, options: PdfSp
       size += bytes.byteLength;
       if (size > maxOutputBytes) throw new Error("The split exceeds the 300 MB output limit. Select fewer pages per run.");
       const name = `part-${String(index + 1).padStart(String(groups.length).length, "0")}.pdf`;
-      const entry = new ZipPassThrough(name);
-      zip.add(entry);
-      entry.push(bytes, true);
+      zip.add(name, bytes);
     }
     progress(95, "Preparing ZIP download");
-    zip.end();
-    return { blob: new Blob(chunks, { type: "application/zip" }), name: `${stem}-split.zip`, documents: groups.length };
+    return { blob: zip.finish(), name: `${stem}-split.zip`, documents: groups.length };
   } catch (error) {
     zip.terminate();
     throw error;

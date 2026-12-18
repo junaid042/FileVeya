@@ -55,6 +55,7 @@ export const imageFormats = {
 
 export const maxImagePixels = 40_000_000;
 export const maxImageSide = 16_384;
+export const maxStudioImages = 20;
 
 export function validDimensions(width: number, height: number) {
   return [width, height].every((side) => Number.isInteger(side) && side > 0 && side <= maxImageSide)
