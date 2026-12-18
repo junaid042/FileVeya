@@ -4,7 +4,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: { default: "FileVeya — Private PDF & Image Tools", template: "%s | FileVeya" },
-  description: "Merge PDFs, compress images, and resize images for free, directly in your browser.",
+  description: "Free browser tools to merge, split, extract, and reorder PDFs, convert images to PDF, and compress, resize, convert, crop, or clean image files.",
   applicationName: "FileVeya",
 };
 
