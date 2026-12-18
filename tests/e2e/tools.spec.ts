@@ -85,6 +85,27 @@ test("shows all ten tools in five aligned pairs across viewport sizes", async ({
   }
 });
 
+test("centers the fifth card in each filtered category without widening it", async ({ page }) => {
+  await page.goto("/#tools");
+  const grid = page.locator("#tools .tool-grid");
+  const cards = grid.locator(".tool-card");
+
+  for (const category of ["PDF", "Image"]) {
+    await page.getByRole("button", { name: category, exact: true }).click();
+    await expect(cards).toHaveCount(5);
+    for (const width of [1440, 360]) {
+      await page.setViewportSize({ width, height: 900 });
+      const gridBounds = (await grid.boundingBox())!;
+      const firstCard = (await cards.first().boundingBox())!;
+      const fourthCard = (await cards.nth(3).boundingBox())!;
+      const lastCard = (await cards.last().boundingBox())!;
+      expect(lastCard.y).toBeGreaterThan(fourthCard.y + fourthCard.height);
+      expect(lastCard.width).toBeCloseTo(firstCard.width);
+      expect(lastCard.x + lastCard.width / 2).toBeCloseTo(gridBounds.x + gridBounds.width / 2);
+    }
+  }
+});
+
 test("merge downloads reordered pages without uploading data", async ({ page }) => {
   const requests: string[] = [];
   page.on("request", (request) => {

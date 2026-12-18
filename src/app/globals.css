@@ -182,7 +182,12 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .filters { display: flex; width: fit-content; gap: 3px; padding: 4px; background: var(--muted); border: 1px solid var(--border); border-radius: 11px; }
 .filters button { color: var(--secondary); font-size: 13px; font-weight: 700; padding: 6px 12px; border-radius: 7px; white-space: nowrap; }
 .filters button[aria-pressed="true"] { background: var(--card); color: var(--foreground); box-shadow: 0 1px 4px #20143814; }
-.tool-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(12px, 2.1vw, 24px); }
+.tool-grid {
+  --tool-grid-gap: clamp(12px, 2.1vw, 24px);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--tool-grid-gap);
+}
 .tool-card {
   display: grid;
   grid-template-rows: auto 1fr;
@@ -194,6 +199,11 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   box-shadow: 0 4px 16px #210c420a;
 }
 .tool-card:hover, .tool-card:focus-visible { border-color: var(--art-ink); }
+.tool-grid > .tool-card:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+  justify-self: center;
+  width: calc((100% - var(--tool-grid-gap)) / 2);
+}
 .tool-card-visual {
   position: relative;
   isolation: isolate;
