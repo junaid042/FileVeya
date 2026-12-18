@@ -3,7 +3,7 @@
 import type { ComponentType } from "react";
 import type { ToolId } from "./catalog";
 import { ImageSettings } from "./image/options";
-import { ExtractSettings } from "./pdf/page-settings";
+import { ExtractSettings, SplitSettings } from "./pdf/page-settings";
 import { ReorderSettings } from "./pdf/reorder-settings";
 import { createPdfPageWorker } from "./pdf/create-worker";
 import type { ToolSettingsProps } from "./processing";
@@ -38,6 +38,7 @@ export const workspaces: Record<ToolId, Workspace> = {
     createWorker: () => new Worker(new URL("./merge-pdf/worker.ts", import.meta.url)),
   },
   "extract-pdf": { input: "pdf", Settings: ExtractSettings, createWorker: createPdfPageWorker },
+  "split-pdf": { input: "pdf", Settings: SplitSettings, createWorker: createPdfPageWorker },
   "reorder-pdf": { input: "pdf", Settings: ReorderSettings, createWorker: createPdfPageWorker },
   "compress-image": { input: "image", Settings: CompressionSettings, createWorker: createImageWorker },
   "resize-image": { input: "image", Settings: ResizeSettings, createWorker: createImageWorker },

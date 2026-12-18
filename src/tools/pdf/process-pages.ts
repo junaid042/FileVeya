@@ -5,6 +5,11 @@ import { parsePageGroups, parsePageOrder } from "./page-selection";
 export async function processPdfPages(file: File, options: PdfPageOptions, progress: Progress) {
   progress(10, "Reading PDF");
   const source = await readPdf(file);
+  const stem = file.name.replace(/\.pdf$/i, "") || "document";
+  if (options.mode === "split") {
+    const { splitPdf } = await import("./split");
+    return splitPdf(source, stem, options, progress);
+  }
   const pageCount = source.getPageCount();
   const selection = options.mode === "reorder"
     ? parsePageOrder(options.pages, pageCount)
@@ -14,7 +19,6 @@ export async function processPdfPages(file: File, options: PdfPageOptions, progr
   progress(55, "Copying selected pages");
   await copyPdfPages(target, source, selection);
   progress(90, "Writing PDF");
-  const stem = file.name.replace(/\.pdf$/i, "") || "document";
   const suffix = options.mode === "reorder" ? "reordered" : "extracted";
   return savePdf(target, `${stem}-${suffix}.pdf`);
 }

@@ -6,6 +6,13 @@ export const tools = {
     description: "Combine multiple PDF files into a single document in the order you choose.",
     action: "Merge PDFs",
   },
+  "split-pdf": {
+    name: "Split PDF",
+    category: "PDF",
+    tone: "green",
+    description: "Break a PDF into separate documents by page count or selected ranges.",
+    action: "Split PDF",
+  },
   "extract-pdf": {
     name: "Extract PDF Pages",
     category: "PDF",

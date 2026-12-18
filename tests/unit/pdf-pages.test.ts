@@ -1,4 +1,5 @@
 import { PDFDocument } from "pdf-lib";
+import { unzipSync } from "fflate";
 import { describe, expect, it, vi } from "vitest";
 import { parsePageGroups } from "../../src/tools/pdf/page-selection";
 import { processPdfPages } from "../../src/tools/pdf/process-pages";
@@ -31,5 +32,18 @@ describe("PDF page selection", () => {
     const pdf = await PDFDocument.load(await output.blob.arrayBuffer());
     expect(pdf.getPages().map((page) => page.getWidth())).toEqual([440, 220, 110, 330]);
     await expect(processPdfPages(source, { mode: "reorder", pages: "2-4" }, vi.fn())).rejects.toThrow("Include all 4");
+  });
+
+  it.each([
+    [{ mode: "split", by: "count", size: 3 } as const, [[110, 220, 330], [440]]],
+    [{ mode: "split", by: "ranges", pages: "3-4, 1" } as const, [[330, 440], [110]]],
+  ])("writes independently readable PDFs to a ZIP (%j)", async (options, widths) => {
+    const output = await processPdfPages(await fixturePdf(), options, vi.fn());
+    const entries = unzipSync(new Uint8Array(await output.blob.arrayBuffer()));
+    expect(Object.keys(entries)).toEqual(["part-1.pdf", "part-2.pdf"]);
+    for (const [index, bytes] of Object.values(entries).entries()) {
+      const part = await PDFDocument.load(bytes);
+      expect(part.getPages().map((page) => page.getWidth())).toEqual(widths[index]);
+    }
   });
 });

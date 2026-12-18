@@ -5,7 +5,10 @@ export type ImageOptions =
   | { mode: "dimensions"; width: number; height: number; format: ImageFormat }
   | { mode: "target"; bytes: number; format: ImageFormat };
 
-export type PdfPageOptions = { mode: "extract" | "reorder"; pages: string };
+export type PdfSplitOptions =
+  | { mode: "split"; by: "count"; size: number }
+  | { mode: "split"; by: "ranges"; pages: string };
+export type PdfPageOptions = { mode: "extract" | "reorder"; pages: string } | PdfSplitOptions;
 export type ToolOptions = ImageOptions | PdfPageOptions;
 export type ToolRequest<Options = ToolOptions> = { files: File[]; options: Options };
 export type ToolSettingsProps = {
@@ -15,7 +18,7 @@ export type ToolSettingsProps = {
   onSubmit: (options: ToolOptions) => void;
 };
 
-export type ProcessResult = { blob: Blob; name: string; width?: number; height?: number; pages?: number };
+export type ProcessResult = { blob: Blob; name: string; width?: number; height?: number; pages?: number; documents?: number };
 export type WorkerReply =
   | { type: "progress"; percent: number; label: string }
   | { type: "done"; result: ProcessResult }

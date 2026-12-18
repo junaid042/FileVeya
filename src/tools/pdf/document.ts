@@ -14,10 +14,14 @@ export async function copyPdfPages(target: PDFDocument, source: PDFDocument, ind
   for (const page of await target.copyPages(source, indices)) target.addPage(page);
 }
 
-export async function savePdf(document: PDFDocument, name: string) {
+export async function serializePdf(document: PDFDocument) {
   const bytes = await document.save({ addDefaultPage: false });
-  const data = bytes.buffer instanceof ArrayBuffer
+  return bytes.buffer instanceof ArrayBuffer
     ? new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength)
     : Uint8Array.from(bytes);
+}
+
+export async function savePdf(document: PDFDocument, name: string) {
+  const data = await serializePdf(document);
   return { blob: new Blob([data], { type: "application/pdf" }), name, pages: document.getPageCount() };
 }
