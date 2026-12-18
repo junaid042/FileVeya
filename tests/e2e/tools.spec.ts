@@ -102,7 +102,7 @@ test("compresses a valid image to smaller WebP bytes", async ({ page }) => {
 
 test("resizes to exact dimensions and then to a verified file-size limit", async ({ page }) => {
   await page.goto("/tools/resize-image/");
-  await page.getByLabel("Image file", { exact: true }).setInputFiles(await imageFixture(page));
+  await page.getByLabel("Image files", { exact: true }).setInputFiles(await imageFixture(page));
   await expect(page.getByLabel("Width (px)")).toHaveValue("480");
   await page.getByLabel("Width (px)").fill("120");
   await expect(page.getByLabel("Height (px)")).toHaveValue("80");
@@ -188,7 +188,7 @@ test("crops and rotates the intended pixels clockwise", async ({ page }) => {
     context.fillRect(20, 20, 30, 20);
     return canvas.toDataURL("image/png").split(",")[1];
   });
-  await page.getByLabel("Image file", { exact: true }).setInputFiles({ name: "colors.png", mimeType: "image/png", buffer: Buffer.from(original, "base64") });
+  await page.getByLabel("Image files", { exact: true }).setInputFiles({ name: "colors.png", mimeType: "image/png", buffer: Buffer.from(original, "base64") });
   await page.getByRole("button", { name: "Crop", exact: true }).click();
   const crop = page.getByRole("dialog", { name: "Crop image" });
   await expect(crop.getByLabel("Crop width (px)")).toHaveValue("80");
@@ -217,7 +217,7 @@ test("crops and rotates the intended pixels clockwise", async ({ page }) => {
 test("opens a responsive crop editor and exports a cropped percentage resize", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   await page.goto("/tools/resize-image/");
-  await page.getByLabel("Image file", { exact: true }).setInputFiles(await imageFixture(page));
+  await page.getByLabel("Image files", { exact: true }).setInputFiles(await imageFixture(page));
   await page.getByRole("button", { name: "Crop", exact: true }).click();
   const crop = page.getByRole("dialog", { name: "Crop image" });
   await expect(crop).toBeVisible();
@@ -242,7 +242,7 @@ test("opens a responsive crop editor and exports a cropped percentage resize", a
 
 test("resizes to a social preset and supports pointer resizing of the crop frame", async ({ page }) => {
   await page.goto("/tools/resize-image/");
-  await page.getByLabel("Image file", { exact: true }).setInputFiles(await imageFixture(page));
+  await page.getByLabel("Image files", { exact: true }).setInputFiles(await imageFixture(page));
   await page.getByRole("button", { name: "Crop", exact: true }).click();
   const dialog = page.getByRole("dialog", { name: "Crop image" });
   const handle = dialog.locator(".handle-se");
@@ -262,6 +262,31 @@ test("resizes to a social preset and supports pointer resizing of the crop frame
   await page.getByRole("button", { name: "Resize image" }).click();
   const file = await download(page);
   expect([file.bytes.readUInt32BE(16), file.bytes.readUInt32BE(20)]).toEqual([1280, 720]);
+});
+
+test("keeps each image's edits and exports them as separate files in a ZIP", async ({ page }) => {
+  await page.goto("/tools/resize-image/");
+  const original = await imageFixture(page, "first.png");
+  const input = page.getByLabel("Image files", { exact: true });
+  await input.setInputFiles([original, { ...original, name: "second.png" }]);
+  await expect(page.getByLabel("Width (px)")).toHaveValue("480");
+  await page.getByLabel("Width (px)").fill("120");
+  await page.getByRole("button", { name: "Edit second.png" }).click();
+  await page.getByRole("button", { name: "Percentage", exact: true }).click();
+  await page.getByLabel("Scale (%)").fill("50");
+  await page.getByRole("button", { name: "Rotate clockwise" }).click();
+  await expect(page.locator(".studio-output-measurement")).toContainText("160 × 240");
+  await page.getByRole("button", { name: "Edit first.png" }).click();
+  await expect(page.getByLabel("Width (px)")).toHaveValue("120");
+  await page.getByRole("button", { name: "Export all as ZIP" }).click();
+  const zip = await download(page);
+  expect(zip.name).toBe("fileveya-images.zip");
+  const decoded = unzipSync(zip.bytes);
+  const dimensions = Object.values(decoded).map((image) => {
+    const png = Buffer.from(image);
+    return [png.readUInt32BE(16), png.readUInt32BE(20)];
+  });
+  expect(dimensions).toEqual([[120, 80], [160, 240]]);
 });
 
 test("creates a PDF with one image per page in the selected order", async ({ page }) => {
