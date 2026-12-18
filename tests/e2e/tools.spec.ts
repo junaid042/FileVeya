@@ -1,10 +1,11 @@
 import { readFile } from "node:fs/promises";
 import { expect, test, type Page } from "@playwright/test";
+import { unzipSync } from "fflate";
 import { PDFDocument } from "pdf-lib";
 
-async function makePdf(name: string, width: number) {
+async function makePdf(name: string, widths: number | number[]) {
   const pdf = await PDFDocument.create();
-  pdf.addPage([width, 200]);
+  for (const width of [widths].flat()) pdf.addPage([width, 200]);
   return { name, mimeType: "application/pdf", buffer: Buffer.from(await pdf.save()) };
 }
 
@@ -40,6 +41,7 @@ test("homepage filters, persists theme, and fits a mobile viewport", async ({ pa
   await page.setViewportSize({ width: 360, height: 800 });
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Simple tools. Private files.");
+  await expect(page.locator("#tools .tool-card")).toHaveCount(10);
   await page.getByRole("button", { name: "PDF", exact: true }).click();
   await expect(page.getByRole("link", { name: /Merge PDFs/ })).toBeVisible();
   await expect(page.getByRole("link", { name: /Resize Image/ })).toHaveCount(0);
@@ -208,7 +210,7 @@ test("crops and rotates the intended pixels clockwise", async ({ page }) => {
 
 test("creates a PDF with one image per page in the selected order", async ({ page }) => {
   await page.goto("/tools/images-to-pdf/");
-  const images = await page.evaluate(() => [ [120, 60], [40, 160] ].map(([width, height]) => {
+  const images = await page.evaluate(() => [[120, 60], [40, 160]].map(([width, height]) => {
     const canvas = document.createElement("canvas");
     canvas.width = width;
     canvas.height = height;
@@ -227,4 +229,48 @@ test("creates a PDF with one image per page in the selected order", async ({ pag
   expect(file.name).toBe("images.pdf");
   const output = await PDFDocument.load(file.bytes);
   expect(output.getPages().map((item) => item.getSize())).toEqual([{ width: 30, height: 120 }, { width: 90, height: 45 }]);
+});
+
+test("extracts a page range after correcting invalid input", async ({ page }) => {
+  await page.goto("/tools/extract-pdf/");
+  await page.getByLabel("PDF file", { exact: true }).setInputFiles(await makePdf("packet.pdf", [110, 220, 330, 440]));
+  const selection = page.getByLabel("Pages to extract");
+  await selection.fill("2, 4-5");
+  await page.getByRole("button", { name: "Extract pages" }).click();
+  await expect(page.getByRole("main").getByRole("alert")).toContainText("between 1 and 4");
+  await selection.fill("4, 1-2");
+  await page.getByRole("button", { name: "Extract pages" }).click();
+  const file = await download(page);
+  const result = await PDFDocument.load(file.bytes);
+  expect(result.getPages().map((item) => item.getWidth())).toEqual([440, 110, 220]);
+});
+
+test("splits custom ranges into a ZIP with separate PDFs", async ({ page }) => {
+  await page.goto("/tools/split-pdf/");
+  await page.getByLabel("PDF file", { exact: true }).setInputFiles(await makePdf("packet.pdf", [110, 220, 330]));
+  await page.getByLabel("Split by").selectOption("ranges");
+  await page.getByLabel("Page ranges").fill("2-3, 1");
+  await page.getByRole("button", { name: "Split PDF" }).click();
+  const file = await download(page);
+  expect(file.name).toBe("packet-split.zip");
+  const entries = unzipSync(file.bytes);
+  expect(Object.keys(entries)).toEqual(["part-1.pdf", "part-2.pdf"]);
+  const first = await PDFDocument.load(entries["part-1.pdf"]);
+  const second = await PDFDocument.load(entries["part-2.pdf"]);
+  expect(first.getPages().map((item) => item.getWidth())).toEqual([220, 330]);
+  expect(second.getPages().map((item) => item.getWidth())).toEqual([110]);
+});
+
+test("shows page previews and saves the reordered PDF on mobile", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto("/tools/reorder-pdf/");
+  await page.getByLabel("PDF file", { exact: true }).setInputFiles(await makePdf("packet.pdf", [110, 220, 330]));
+  await expect(page.getByRole("link", { name: /Preview page 3/ })).toHaveAttribute("href", /^blob:.*#page=3$/);
+  await page.getByRole("button", { name: "Move page 2 up" }).click();
+  await expect(page.getByLabel("Page sequence")).toHaveValue("2, 1, 3");
+  await page.getByRole("button", { name: "Save reordered PDF" }).click();
+  const file = await download(page);
+  const result = await PDFDocument.load(file.bytes);
+  expect(result.getPages().map((item) => item.getWidth())).toEqual([220, 110, 330]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
 });
