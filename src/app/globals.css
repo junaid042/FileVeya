@@ -174,17 +174,45 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .spark-one { top: 22%; right: 15%; }
 .spark-two { bottom: 18%; left: 15%; }
 
-.tools-section { padding-block: 49px 54px; }
-.section-heading { display: flex; justify-content: space-between; align-items: end; gap: 16px; margin-bottom: 23px; }
+.tools-section { padding-block: 52px 59px; }
+.section-heading { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 26px; }
 .section-heading h2, .privacy-layout h2 { font-size: clamp(1.6rem, 3vw, 2.05rem); font-weight: 800; letter-spacing: -.05em; }
-.section-heading p, .privacy-layout p { margin-top: 4px; color: var(--secondary); font-size: 14px; }
+.section-heading h2 { font-size: clamp(2rem, 3.7vw, 2.75rem); line-height: 1.15; }
+.privacy-layout p { margin-top: 4px; color: var(--secondary); font-size: 14px; }
 .filters { display: flex; width: fit-content; gap: 3px; padding: 4px; background: var(--muted); border: 1px solid var(--border); border-radius: 11px; }
 .filters button { color: var(--secondary); font-size: 13px; font-weight: 700; padding: 6px 12px; border-radius: 7px; white-space: nowrap; }
 .filters button[aria-pressed="true"] { background: var(--card); color: var(--foreground); box-shadow: 0 1px 4px #20143814; }
-.tool-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-.tool-card { display: block; padding: 21px; min-width: 0; border: 1px solid var(--border); border-radius: 15px; background: var(--card); box-shadow: 0 2px 4px #25134506; }
-.tool-card:hover { border-color: var(--accent); }
-.card-top { display: flex; align-items: flex-start; justify-content: space-between; color: var(--secondary); }
+.tool-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 20px; }
+.tool-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(8px, 1.6vw, 21px);
+  min-width: 0;
+  min-height: 185px;
+  padding: 23px clamp(19px, 2.5vw, 31px);
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  background: linear-gradient(110deg, var(--card) 48%, color-mix(in srgb, var(--card) 72%, var(--art-wash)));
+  box-shadow: 0 4px 14px #210c4210;
+}
+.tool-card:hover, .tool-card:focus-visible { border-color: var(--art-ink); }
+.tool-card .tool-artwork { margin-right: 10px; }
+.tool-card-arrow {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  top: 12px;
+  right: 12px;
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--art-ink);
+}
+.tool-card:hover .tool-card-arrow, .tool-card:focus-visible .tool-card-arrow { background: var(--art-wash); border-color: var(--art-ink); }
 .tool-icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 11px; }
 .tool-icon.violet { background: var(--violet-bg); color: var(--violet-ink); }
 .tool-icon.blue { background: var(--blue-bg); color: var(--blue-ink); }
@@ -198,9 +226,9 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   flex: none;
   color: var(--art-ink);
 }
-.tool-artwork.violet { --art-ink: var(--violet-ink); --art-wash: var(--violet-bg); }
-.tool-artwork.blue { --art-ink: var(--blue-ink); --art-wash: var(--blue-bg); }
-.tool-artwork.green { --art-ink: var(--green-ink); --art-wash: var(--green-bg); }
+.tool-artwork.violet, .tool-card.violet { --art-ink: var(--violet-ink); --art-wash: var(--violet-bg); }
+.tool-artwork.blue, .tool-card.blue { --art-ink: var(--blue-ink); --art-wash: var(--blue-bg); }
+.tool-artwork.green, .tool-card.green { --art-ink: var(--green-ink); --art-wash: var(--green-bg); }
 .tool-artwork::before {
   content: "";
   position: absolute;
@@ -229,8 +257,28 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   background: var(--art-ink);
   box-shadow: 0 4px 10px #1b123319;
 }
-.tool-card h3 { margin-top: 13px; font-size: 17px; font-weight: 800; letter-spacing: -.028em; }
-.tool-card p { margin-top: 5px; max-width: 31ch; font-size: 13px; line-height: 1.65; color: var(--secondary); }
+.tool-card h3 { font-size: clamp(1.17rem, 2.35vw, 1.67rem); font-weight: 800; letter-spacing: -.045em; line-height: 1.16; }
+.tool-card p { margin-top: 8px; max-width: 38ch; font-size: 14px; line-height: 1.65; color: var(--secondary); }
+
+@media (min-width: 601px) {
+  .tool-grid { --column-offset: clamp(10px, 1.32vw, 19px); }
+  .tool-card:nth-child(even) { margin-top: var(--column-offset); }
+  .tool-card:nth-child(odd):not(:last-child) { margin-bottom: var(--column-offset); }
+}
+@media (max-width: 740px) {
+  .tool-card { min-height: 156px; padding: 18px; gap: 10px; border-radius: 17px; }
+  .tool-card .tool-artwork { width: 79px; height: 78px; margin-right: 3px; }
+  .tool-card .tool-artwork-sheet { width: 65px; height: 65px; }
+  .tool-card .tool-artwork-badge { width: 32px; height: 32px; right: 1px; bottom: 3px; }
+  .tool-card .tool-artwork-badge svg { width: 17px; }
+  .tool-card-arrow { width: 25px; height: 25px; top: 8px; right: 8px; }
+  .tool-card-arrow svg { width: 14px; }
+}
+@media (max-width: 600px) {
+  .tool-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .tool-card { min-height: 135px; }
+  .tool-card p { font-size: 13px; }
+}
 .privacy-section { background: var(--hero); border-top: 1px solid var(--border); }
 .privacy-layout { min-height: 146px; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding-block: 24px; }
 .privacy-points { display: flex; flex-wrap: wrap; gap: 14px 26px; }
@@ -289,7 +337,6 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   .shell { width: calc(100% - 36px); }
   .hero-layout { grid-template-columns: 1fr .65fr; min-height: 385px; }
   .hero-art { scale: .82; min-width: 250px; margin-left: -25px; }
-  .tool-grid { grid-template-columns: repeat(2, 1fr); }
   .privacy-layout { align-items: flex-start; flex-direction: column; justify-content: center; }
 }
 @media (max-width: 520px) {
@@ -306,8 +353,6 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   .art-lock { top: 62%; width: 53px; height: 53px; left: calc(50% - 24px); border-radius: 16px; }
   .section-heading { align-items: flex-start; flex-direction: column; }
   .tools-section { padding-block: 33px 38px; }
-  .tool-grid { grid-template-columns: 1fr; }
-  .tool-card p { max-width: none; }
   .footer-row { flex-wrap: wrap; padding-block: 12px; gap: 8px 14px; }
   .footer-row p { order: 1; width: 100%; }
   .workbench { padding: 12px; }
