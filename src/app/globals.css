@@ -182,7 +182,10 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .filters { display: flex; width: fit-content; gap: 3px; padding: 4px; background: var(--muted); border: 1px solid var(--border); border-radius: 11px; }
 .filters button { color: var(--secondary); font-size: 13px; font-weight: 700; padding: 6px 12px; border-radius: 7px; white-space: nowrap; }
 .filters button[aria-pressed="true"] { background: var(--card); color: var(--foreground); box-shadow: 0 1px 4px #20143814; }
-.tool-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 20px; }
+.tool-grid { display: grid; gap: clamp(20px, 2.6vw, 34px); }
+.tool-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.tool-row-single { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+.tool-row-single .tool-card { width: min(100%, 550px); }
 .tool-card {
   position: relative;
   display: grid;
@@ -190,12 +193,19 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   align-items: center;
   gap: clamp(8px, 1.6vw, 21px);
   min-width: 0;
-  min-height: 185px;
-  padding: 23px clamp(19px, 2.5vw, 31px);
+  min-height: 238px;
+  padding: 30px clamp(20px, 2.8vw, 37px);
   border: 1px solid var(--border);
   border-radius: 22px;
   background: linear-gradient(110deg, var(--card) 48%, color-mix(in srgb, var(--card) 72%, var(--art-wash)));
   box-shadow: 0 4px 14px #210c4210;
+}
+.tool-row-featured .tool-card {
+  width: min(100%, 770px);
+  min-height: 274px;
+  padding: 32px clamp(24px, 4vw, 58px);
+  border-color: color-mix(in srgb, var(--art-ink) 28%, var(--border));
+  background: linear-gradient(110deg, var(--card) 30%, color-mix(in srgb, var(--card) 48%, var(--art-wash)));
 }
 .tool-card:hover, .tool-card:focus-visible { border-color: var(--art-ink); }
 .tool-card .tool-artwork { margin-right: 10px; }
@@ -258,15 +268,21 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   box-shadow: 0 4px 10px #1b123319;
 }
 .tool-card h3 { font-size: clamp(1.17rem, 2.35vw, 1.67rem); font-weight: 800; letter-spacing: -.045em; line-height: 1.16; }
-.tool-card p { margin-top: 8px; max-width: 38ch; font-size: 14px; line-height: 1.65; color: var(--secondary); }
+.tool-card p { margin-top: 10px; max-width: 43ch; font-size: 15px; line-height: 1.65; color: var(--secondary); }
+.tool-row-featured h3 { font-size: clamp(1.5rem, 3.2vw, 2.2rem); }
+.tool-row-featured p { max-width: 46ch; }
+.tool-row-featured .tool-artwork { width: 132px; height: 114px; margin-right: 5px; }
+.tool-row-featured .tool-artwork-sheet { width: 93px; height: 93px; }
+.tool-row-featured .tool-artwork-badge { width: 43px; height: 43px; right: 9px; bottom: 8px; }
 
 @media (min-width: 601px) {
-  .tool-grid { --column-offset: clamp(10px, 1.32vw, 19px); }
-  .tool-card:nth-child(even) { margin-top: var(--column-offset); }
-  .tool-card:nth-child(odd):not(:last-child) { margin-bottom: var(--column-offset); }
+  .tool-row:not(.tool-row-single) { --column-offset: clamp(10px, 1.32vw, 19px); }
+  .tool-row:not(.tool-row-single) .tool-card:first-child { margin-bottom: var(--column-offset); }
+  .tool-row:not(.tool-row-single) .tool-card:last-child { margin-top: var(--column-offset); }
 }
 @media (max-width: 740px) {
-  .tool-card { min-height: 156px; padding: 18px; gap: 10px; border-radius: 17px; }
+  .tool-card { min-height: 192px; padding: 19px; gap: 10px; border-radius: 17px; }
+  .tool-row-featured .tool-card { min-height: 223px; padding: 22px; }
   .tool-card .tool-artwork { width: 79px; height: 78px; margin-right: 3px; }
   .tool-card .tool-artwork-sheet { width: 65px; height: 65px; }
   .tool-card .tool-artwork-badge { width: 32px; height: 32px; right: 1px; bottom: 3px; }
@@ -275,9 +291,10 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   .tool-card-arrow svg { width: 14px; }
 }
 @media (max-width: 600px) {
-  .tool-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
-  .tool-card { min-height: 135px; }
-  .tool-card p { font-size: 13px; }
+  .tool-grid, .tool-row { gap: 14px; }
+  .tool-row { grid-template-columns: minmax(0, 1fr); }
+  .tool-card { min-height: 178px; }
+  .tool-card p { font-size: 14px; }
 }
 .privacy-section { background: var(--hero); border-top: 1px solid var(--border); }
 .privacy-layout { min-height: 146px; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding-block: 24px; }

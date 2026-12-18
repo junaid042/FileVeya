@@ -60,28 +60,38 @@ test("homepage filters, persists theme, and fits a mobile viewport", async ({ pa
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
 });
 
-test("lays out the homepage tools in roomier staggered pairs on wider screens", async ({ page }) => {
+test("alternates taller tool pairs with centered feature cards on wider screens", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/#tools");
   const cards = page.locator("#tools .tool-card");
   await expect(cards).toHaveCount(10);
-  const bounds = await cards.evaluateAll((items) => items.slice(0, 3).map((item) => {
+  await expect(cards.nth(2).getByRole("heading", { name: "Resize Image" })).toBeVisible();
+  const bounds = await cards.evaluateAll((items) => items.slice(0, 4).map((item) => {
     const { x, y, width, height } = item.getBoundingClientRect();
     return { x, y, width, height };
   }));
-  const [left, right, next] = bounds;
+  const [left, right, featured, next] = bounds;
   expect(left.width).toBeGreaterThan(500);
-  expect(left.height).toBeGreaterThanOrEqual(185);
+  expect(left.height).toBeGreaterThanOrEqual(238);
   expect(right.x).toBeGreaterThan(left.x + left.width);
   expect(right.y).toBeGreaterThan(left.y);
   expect(right.y).toBeLessThan(left.y + left.height / 2);
+  expect(featured.width).toBeGreaterThan(left.width);
+  expect(featured.height).toBeGreaterThan(left.height);
+  expect(featured.x + featured.width / 2).toBeCloseTo((left.x + right.x + right.width) / 2);
+  expect(featured.y).toBeGreaterThan(right.y + right.height);
   expect(next.x).toBe(left.x);
-  expect(next.y).toBeGreaterThan(right.y + right.height);
+  expect(next.y).toBeGreaterThan(featured.y + featured.height);
   await page.setViewportSize({ width: 820, height: 900 });
   const tabletLeft = await cards.nth(0).boundingBox();
   const tabletRight = await cards.nth(1).boundingBox();
   expect(tabletRight!.x).toBeGreaterThan(tabletLeft!.x);
   expect(tabletRight!.y).toBeGreaterThan(tabletLeft!.y);
+  await page.setViewportSize({ width: 360, height: 800 });
+  const phoneLeft = await cards.nth(0).boundingBox();
+  const phoneRight = await cards.nth(1).boundingBox();
+  expect(phoneRight!.x).toBe(phoneLeft!.x);
+  expect(phoneRight!.y).toBeGreaterThan(phoneLeft!.y + phoneLeft!.height);
 });
 
 test("merge downloads reordered pages without uploading data", async ({ page }) => {
