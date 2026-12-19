@@ -341,6 +341,9 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .tool-guide ol { margin-top: 12px; padding-inline-start: 1.3rem; list-style: decimal; color: var(--secondary); font-size: 14px; line-height: 1.65; }
 .tool-guide li + li { margin-top: 7px; }
 .tool-guide li::marker { color: var(--accent); font-weight: 750; }
+.tool-guide section + section { border-top: 1px solid var(--border); margin-top: 22px; padding-top: 20px; }
+.tool-guide p { margin-top: 10px; color: var(--secondary); font-size: 14px; line-height: 1.65; }
+.tool-guide .guide-tool-links { margin-top: 12px; }
 .workbench { display: grid; gap: 15px; padding: 22px; background: var(--card); border: 1px solid var(--border); border-radius: 17px; }
 .drop-zone { display: grid; justify-items: center; gap: 8px; text-align: center; padding: 30px 15px; border: 1px dashed var(--accent); border-radius: 12px; background: var(--hero); }
 .drop-zone.is-dragging { background: var(--violet-bg); outline: 2px solid var(--accent); }

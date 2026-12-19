@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ShieldCheck } from "lucide-react";
+import { ArrowRight, ShieldCheck } from "lucide-react";
 import { notFound } from "next/navigation";
 import { isToolId, toolHref, toolIds, tools, type ToolId } from "@/tools/catalog";
 import { Breadcrumbs } from "@/components/breadcrumbs";
@@ -8,6 +8,7 @@ import { Workbench } from "@/components/workbench";
 import { ImageStudio } from "@/tools/image/image-studio";
 import { guideForTool, guideHref, guides } from "@/lib/guides";
 import { sitePages, toolMetadata } from "@/lib/seo";
+import { toolGuideContent } from "@/tools/guide-content";
 import "../../image-studio.css";
 
 type Props = { params: Promise<{ tool: string }> };
@@ -25,16 +26,30 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 function ToolGuide({ tool }: { tool: ToolId }) {
-  const { title, steps } = tools[tool].guide;
-  const related = guideForTool(tool);
+  const { title, steps, heading, paragraphs, related } = toolGuideContent[tool];
+  const guide = guideForTool(tool);
   return (
-    <section className="tool-guide" aria-labelledby="tool-guide-heading">
-      <h2 id="tool-guide-heading">{title}</h2>
-      <ol>
-        {steps.map((step) => <li key={step}>{step}</li>)}
-      </ol>
-      {related && <a className="tool-guide-related" href={guideHref(related)}>{guides[related].title}</a>}
-    </section>
+    <div className="tool-guide">
+      <section aria-labelledby="tool-guide-heading">
+        <h2 id="tool-guide-heading">{title}</h2>
+        <ol>
+          {steps.map((step) => <li key={step}>{step}</li>)}
+        </ol>
+      </section>
+      <section aria-labelledby="tool-example-heading">
+        <h2 id="tool-example-heading">{heading}</h2>
+        {paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+      </section>
+      <section aria-labelledby="related-tools-heading">
+        <h2 id="related-tools-heading">Related tools and guides</h2>
+        <div className="guide-tool-links">
+          {related.map((id) => (
+            <a key={id} href={toolHref(id)}>{tools[id].name} <ArrowRight size={14} aria-hidden="true" /></a>
+          ))}
+          {guide && <a href={guideHref(guide)}>{guides[guide].title} <ArrowRight size={14} aria-hidden="true" /></a>}
+        </div>
+      </section>
+    </div>
   );
 }
 

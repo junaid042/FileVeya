@@ -207,7 +207,6 @@
   font-weight: 700;
 }
 .guide-tool-links a:hover { border-color: var(--accent); }
-.tool-guide-related { display: inline-block; margin-top: 15px; color: var(--accent); font-size: 14px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 
 @media (max-width: 520px) {
   .content-page { padding-block: 19px 42px; }
