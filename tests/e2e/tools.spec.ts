@@ -350,7 +350,7 @@ test("creates a PDF with one image per page in the selected order", async ({ pag
     images.map((bytes, index) => ({ name: `image-${index + 1}.png`, mimeType: "image/png", buffer: Buffer.from(bytes, "base64") })),
   );
   await page.getByRole("button", { name: "Move image-2.png up" }).click();
-  await page.getByLabel("Page size").selectOption("image");
+  await page.getByRole("combobox", { name: /Page size/ }).selectOption("image");
   await page.getByRole("button", { name: "Create PDF" }).click();
   const file = await download(page);
   expect(file.name).toBe("images.pdf");
