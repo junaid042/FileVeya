@@ -222,3 +222,5 @@
   .guide-reading-layout :is(article, aside) { grid-row: auto; grid-column: auto; }
 }
 @media (max-width: 570px) { .guide-list { grid-template-columns: minmax(0, 1fr); } }
+.tool-directory-section + .tool-directory-section { margin-top: 42px; }
+.tool-directory-section > .tool-grid { margin-top: 18px; }

@@ -1,9 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowRight } from "lucide-react";
-import { ToolArtwork } from "@/components/tool-icon";
-import { toolHref, toolIds, tools, type ToolId } from "@/tools/catalog";
+import { ToolCard } from "@/components/tool-card";
+import { toolIds, tools, type ToolId } from "@/tools/catalog";
 
 const filters = ["All tools", "PDF", "Image"] as const;
 type Filter = (typeof filters)[number];
@@ -24,18 +23,7 @@ export function ToolGrid() {
         </div>
       </div>
       <div className="tool-grid">
-        {visibleTools.map((id) => (
-          <a href={toolHref(id)} className={`tool-card ${tools[id].tone}`} key={id}>
-            <div className="tool-card-visual" aria-hidden="true">
-              <ToolArtwork id={id} />
-              <span className="tool-card-arrow"><ArrowRight size={17} /></span>
-            </div>
-            <div className="tool-card-copy">
-              <h3>{tools[id].name}</h3>
-              <p>{tools[id].description}</p>
-            </div>
-          </a>
-        ))}
+        {visibleTools.map((id) => <ToolCard id={id} key={id} />)}
       </div>
     </section>
   );

@@ -1,13 +1,11 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { Files, Globe2, ShieldCheck, SlidersHorizontal } from "lucide-react";
 import { ContentIndex } from "@/components/content-index";
 import { ContentPage } from "@/components/content-page";
+import { pageMetadata, sitePages } from "@/lib/seo";
 
-const title = "Privacy";
-const description = "See how FileVeya processes PDFs and images locally, what your browser stores, and what happens when you download a file.";
-
-export const metadata: Metadata = { title, description };
+const { title } = sitePages.privacy;
+export const metadata = pageMetadata(sitePages.privacy);
 
 const topics = [
   { id: "privacy-files", title: "Files and downloads" },

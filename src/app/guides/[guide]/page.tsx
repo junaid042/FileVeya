@@ -6,6 +6,7 @@ import { ContentPage } from "@/components/content-page";
 import { GuideCover } from "@/components/guide-cover";
 import { Button } from "@/components/ui/button";
 import { guideIds, guides, isGuideId, type Guide } from "@/lib/guides";
+import { guideMetadata } from "@/lib/seo";
 import { toolHref, tools } from "@/tools/catalog";
 
 type Props = { params: Promise<{ guide: string }> };
@@ -19,8 +20,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { guide } = await params;
   if (!isGuideId(guide)) return {};
-  const { title, description } = guides[guide];
-  return { title, description, openGraph: { title, description, type: "article" } };
+  return guideMetadata(guide);
 }
 
 export default async function GuidePage({ params }: Props) {

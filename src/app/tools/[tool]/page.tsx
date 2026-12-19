@@ -7,6 +7,7 @@ import { ToolIcon } from "@/components/tool-icon";
 import { Workbench } from "@/components/workbench";
 import { ImageStudio } from "@/tools/image/image-studio";
 import { guideForTool, guideHref, guides } from "@/lib/guides";
+import { toolMetadata } from "@/lib/seo";
 import "../../image-studio.css";
 
 type Props = { params: Promise<{ tool: string }> };
@@ -20,7 +21,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { tool } = await params;
   if (!isToolId(tool)) return {};
-  return { title: tools[tool].name, description: tools[tool].description };
+  return toolMetadata(tool);
 }
 
 function ToolGuide({ tool }: { tool: ToolId }) {

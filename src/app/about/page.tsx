@@ -1,14 +1,13 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, CodeXml, Download, FilePlus2, Files, Settings2, ShieldCheck } from "lucide-react";
 import { ContentPage } from "@/components/content-page";
 import { Button } from "@/components/ui/button";
+import { pageMetadata, sitePages } from "@/lib/seo";
 
 const title = "About FileVeya";
-const description = "Learn why FileVeya runs PDF and image tools in your browser and how to inspect, run, or contribute to the MIT-licensed project.";
 const source = "https://github.com/junaid042/FileVeya";
 
-export const metadata: Metadata = { title: "About", description };
+export const metadata = pageMetadata(sitePages.about);
 
 function FileWorkflow() {
   return (

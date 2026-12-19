@@ -1,13 +1,11 @@
-import type { Metadata } from "next";
 import { ArrowRight } from "lucide-react";
 import { ContentPage } from "@/components/content-page";
 import { GuideCover } from "@/components/guide-cover";
 import { guideHref, guideIds, guides } from "@/lib/guides";
+import { pageMetadata, sitePages } from "@/lib/seo";
 
-const title = "PDF and Image Guides";
-const description = "Step-by-step FileVeya guides for resizing images, organizing PDF pages, and removing photo metadata before sharing.";
-
-export const metadata: Metadata = { title, description };
+const { title, description } = sitePages.guides;
+export const metadata = pageMetadata(sitePages.guides);
 
 export default function GuidesPage() {
   return (

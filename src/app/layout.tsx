@@ -1,12 +1,15 @@
 import type { Metadata } from "next";
 import { SiteShell } from "@/components/site-shell";
+import { siteName, siteUrl } from "@/lib/seo";
 import "./globals.css";
 import "./content.css";
 
+const googleVerification = process.env.GOOGLE_SITE_VERIFICATION?.trim();
+
 export const metadata: Metadata = {
-  title: { default: "FileVeya — Private PDF & Image Tools", template: "%s | FileVeya" },
-  description: "Free browser tools to merge, split, extract, and reorder PDFs, convert images to PDF, and compress, resize, convert, crop, or clean image files.",
-  applicationName: "FileVeya",
+  metadataBase: siteUrl,
+  applicationName: siteName,
+  verification: googleVerification ? { google: googleVerification } : undefined,
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

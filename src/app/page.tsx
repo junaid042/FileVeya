@@ -2,6 +2,9 @@ import { ArrowDown, ArrowRight, Braces, FileText, Image as ImageIcon, LockKeyhol
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { ToolGrid } from "@/components/tool-grid";
+import { pageMetadata, sitePages } from "@/lib/seo";
+
+export const metadata = pageMetadata(sitePages.home);
 
 export default function Home() {
   return (
