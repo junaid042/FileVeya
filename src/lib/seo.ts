@@ -22,8 +22,8 @@ type PageSeo = {
 export const sitePages = {
   home: {
     path: "/",
-    title: "FileVeya — Free PDF & Image Tools",
-    description: "Merge, split, and reorder PDFs, or resize, compress, and convert images. Free tools that process files in your browser and keep them on your device.",
+    title: "Free Online PDF & Image Tools (No Uploads) | FileVeya",
+    description: "Merge, split, and reorder PDFs. Resize, compress, and convert images. FileVeya runs in your browser and keeps files on your device. No account needed.",
   },
   tools: {
     path: "/tools/",
