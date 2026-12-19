@@ -93,7 +93,8 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .site-navigation a { font-size: 14px; color: var(--secondary); font-weight: 650; }
 .site-navigation a:hover, .site-navigation a[aria-current="page"] { color: var(--accent); }
 .site-footer { border-top: 1px solid var(--border); }
-.footer-row p { font-size: 13px; color: var(--secondary); }
+.footer-description { display: grid; gap: 3px; font-size: 13px; color: var(--secondary); }
+.footer-description a { color: var(--accent); font-weight: 650; text-decoration: underline; text-underline-offset: .2em; }
 .footer-row .brand { gap: 7px; font-size: 18px; }
 .footer-row .brand-mark { width: 29px; height: 29px; }
 
@@ -407,7 +408,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   .section-heading { align-items: flex-start; flex-direction: column; }
   .tools-section { padding-block: 33px 38px; }
   .footer-row { flex-wrap: wrap; padding-block: 12px; gap: 8px 14px; }
-  .footer-row p { width: 100%; }
+  .footer-description { width: 100%; }
   .footer-row .site-navigation { gap: 14px; }
   .workbench { padding: 12px; }
   .file-row, .result { gap: 7px; padding-inline: 6px; }

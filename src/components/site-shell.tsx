@@ -60,7 +60,10 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
       <footer className="site-footer">
         <div className="shell footer-row">
           <Brand />
-          <p>Free and open-source file tools.</p>
+          <div className="footer-description">
+            <p>Free and open-source file tools.</p>
+            <p>With thanks to <a href="https://addinexpert.com/">AddinExpert</a>.</p>
+          </div>
           <SiteNavigation label="Footer navigation" />
         </div>
       </footer>
