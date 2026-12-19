@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
 
 export default function NotFound() {
@@ -7,7 +8,7 @@ export default function NotFound() {
         <h1>Page not found</h1>
         <p>Find a PDF or image tool in the FileVeya directory.</p>
         <div className="content-actions">
-          <Button asChild><a href="/tools/">Browse PDF and image tools</a></Button>
+          <Button asChild><Link href="/tools/" prefetch={false}>Browse PDF and image tools</Link></Button>
         </div>
       </header>
     </main>
