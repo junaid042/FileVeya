@@ -1,16 +1,18 @@
 "use client";
 
-import type { ComponentType } from "react";
+import { lazy, type ComponentType } from "react";
 import type { ToolId } from "./catalog";
-import { CompressionSettings } from "./image/compression-settings";
-import { ConvertSettings } from "./image/convert-settings";
-import { MetadataSettings } from "./image/metadata-settings";
 import { createImageWorker } from "./image/create-worker";
-import { ImagesToPdfSettings } from "./images-to-pdf/settings";
-import { ExtractSettings, SplitSettings } from "./pdf/page-settings";
-import { ReorderSettings } from "./pdf/reorder-settings";
 import { createPdfPageWorker } from "./pdf/create-worker";
 import type { ToolSettingsProps } from "./processing";
+
+const CompressionSettings = lazy(() => import("./image/compression-settings").then(({ CompressionSettings }) => ({ default: CompressionSettings })));
+const ConvertSettings = lazy(() => import("./image/convert-settings").then(({ ConvertSettings }) => ({ default: ConvertSettings })));
+const MetadataSettings = lazy(() => import("./image/metadata-settings").then(({ MetadataSettings }) => ({ default: MetadataSettings })));
+const ImagesToPdfSettings = lazy(() => import("./images-to-pdf/settings").then(({ ImagesToPdfSettings }) => ({ default: ImagesToPdfSettings })));
+const ExtractSettings = lazy(() => import("./pdf/page-settings").then(({ ExtractSettings }) => ({ default: ExtractSettings })));
+const SplitSettings = lazy(() => import("./pdf/page-settings").then(({ SplitSettings }) => ({ default: SplitSettings })));
+const ReorderSettings = lazy(() => import("./pdf/reorder-settings").then(({ ReorderSettings }) => ({ default: ReorderSettings })));
 
 type Workspace = {
   input: "pdf" | "image";

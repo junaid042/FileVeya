@@ -4,8 +4,7 @@ import { notFound } from "next/navigation";
 import { isToolId, toolHref, toolIds, tools, type ToolId } from "@/tools/catalog";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { ToolIcon } from "@/components/tool-icon";
-import { Workbench } from "@/components/workbench";
-import { ImageStudio } from "@/tools/image/image-studio";
+import { ToolWorkspace } from "@/components/tool-workspace";
 import { guideForTool, guideHref, guides } from "@/lib/guides";
 import { sitePages, toolMetadata } from "@/lib/seo";
 import { toolGuideContent } from "@/tools/guide-content";
@@ -66,7 +65,7 @@ export default async function ToolPage({ params }: Props) {
           <ToolIcon id={tool} />
           <div><h1>{tools[tool].name}</h1><p>{tools[tool].description}</p></div>
         </div>
-        <ImageStudio purpose={tool === "resize-image" ? "resize" : "crop"} />
+        <ToolWorkspace id={tool} />
         <ToolGuide tool={tool} />
       </main>
     );
@@ -80,7 +79,7 @@ export default async function ToolPage({ params }: Props) {
         <h1>{tools[tool].name}</h1>
         <p>{tools[tool].description}</p>
       </div>
-      <Workbench key={tool} id={tool} />
+      <ToolWorkspace id={tool} />
       <p className="workbench-privacy"><ShieldCheck size={17} aria-hidden="true" /> Files are processed on your device.</p>
       <ToolGuide tool={tool} />
     </main>

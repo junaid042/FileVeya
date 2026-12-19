@@ -16,7 +16,7 @@ const navigation = [
 
 export function Brand() {
   return (
-    <Link href="/" className="brand" aria-label="FileVeya home">
+    <Link href="/" prefetch={false} className="brand" aria-label="FileVeya home">
       <Image className="brand-mark" src="/icon.svg" width={38} height={38} alt="" unoptimized />
       <span className="brand-wordmark">File<span>Veya</span></span>
     </Link>
@@ -39,7 +39,7 @@ function SiteNavigation({ label }: { label: string }) {
   return (
     <nav aria-label={label} className="site-navigation">
       {navigation.map(({ href, label }) => (
-        <Link key={href} href={href} aria-current={href.replace(/\/$/, "") === path ? "page" : undefined}>{label}</Link>
+        <Link key={href} href={href} prefetch={false} aria-current={href.replace(/\/$/, "") === path ? "page" : undefined}>{label}</Link>
       ))}
     </nav>
   );

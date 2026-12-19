@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { Suspense, useRef, useState } from "react";
 import { ArrowDown, ArrowUp, UploadCloud, X } from "lucide-react";
 import { ImagePreview, PdfPreview } from "@/components/file-preview";
 import { FileResult } from "@/components/file-result";
@@ -113,16 +113,18 @@ export function Workbench({ id }: { id: WorkbenchToolId }) {
             </div>
           </li>)}
         </ol>
-        {Settings && <Settings key={multiple ? id : files[0].key} file={files[0].file} disabled={busy} onSubmit={start} />}
-        {files.length < minFiles && <p className="settings-note">Add one more {fileLabel} to continue.</p>}
-        {progress ? (
-          <div className="progress-block">
-            <div><label htmlFor="job-progress">{progress.label}</label><span>{progress.percent}%</span></div>
-            <progress id="job-progress" max={100} value={progress.percent} />
-            <Button type="button" variant="outline" onClick={job.cancel}>Cancel</Button>
-          </div>
-        ) : Settings ? <Button type="submit" size="lg" form="tool-settings" disabled={files.length < minFiles}>{tools[id].action}</Button>
-          : <Button type="button" size="lg" disabled={files.length < minFiles} onClick={() => start()}>{tools[id].action}</Button>}
+        <Suspense fallback={<p className="settings-note" role="status">Loading tool settings…</p>}>
+          {Settings && <Settings key={multiple ? id : files[0].key} file={files[0].file} disabled={busy} onSubmit={start} />}
+          {files.length < minFiles && <p className="settings-note">Add one more {fileLabel} to continue.</p>}
+          {progress ? (
+            <div className="progress-block">
+              <div><label htmlFor="job-progress">{progress.label}</label><span>{progress.percent}%</span></div>
+              <progress id="job-progress" max={100} value={progress.percent} />
+              <Button type="button" variant="outline" onClick={job.cancel}>Cancel</Button>
+            </div>
+          ) : Settings ? <Button type="submit" size="lg" form="tool-settings" disabled={files.length < minFiles}>{tools[id].action}</Button>
+            : <Button type="button" size="lg" disabled={files.length < minFiles} onClick={() => start()}>{tools[id].action}</Button>}
+        </Suspense>
       </>}
       {(error || job.error) && <p className="error-message" role="alert">{error || job.error}</p>}
       <p className="sr-only" role="status">{status || job.status}</p>

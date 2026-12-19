@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import { ArrowRight, Crop, FileArchive, ImagePlus, Info, Plus, RotateCw, ShieldCheck, X } from "lucide-react";
 import { FileResult } from "@/components/file-result";
 import { useObjectUrl } from "@/components/file-preview";
@@ -10,9 +11,12 @@ import { imageFormats, maxStudioImages, validDimensions, type StudioImageOptions
 import { useBrowserJob } from "../use-browser-job";
 import { createImageWorker } from "./create-worker";
 import { fitOutputCrop, rotatedSize, type CropRect, type Rotation } from "./crop";
-import { CropDialog } from "./crop-dialog";
 import { StudioImage, type ImageSize } from "./studio-image";
 import { defaultResizeSettings, outputSize, StudioSettings, type ResizeSettings } from "./studio-settings";
+
+const CropDialog = dynamic(() => import("./crop-dialog").then((module) => module.CropDialog), {
+  loading: () => <p className="settings-note" role="status">Loading crop editor…</p>,
+});
 
 const MAX_FILE_BYTES = 50 * 1024 ** 2;
 const accept = ".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp";
