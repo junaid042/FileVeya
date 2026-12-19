@@ -43,6 +43,14 @@ npm run test:e2e
 
 Playwright serves the production export on port 4173. Use `npm run preview` to serve that same export locally. Deploy the contents of `out/` to a static host that serves directory indexes and the bundled `_next/` assets at their original paths. The current configuration expects deployment at the domain root.
 
+### Search and production hosting
+
+The canonical production origin is `https://fileveya.addinexpert.com`. The build generates `sitemap.xml` and `robots.txt` from the public page configuration, tool catalog, and guide registry. Netlify publishes `out/` and reads its generated `_redirects` file. Keep Pretty URLs enabled for trailing-slash normalization. For another static host, configure equivalent HTTPS, alias, and `index.html` redirects and serve `404.html` with HTTP 404. [Netlify redirect options](https://docs.netlify.com/manage/routing/redirects/redirect-options/)
+
+For Google Search Console, add a URL-prefix property for the canonical origin and choose **HTML tag** verification. Set `GOOGLE_SITE_VERIFICATION` in the Netlify build environment to the value of the tag’s `content` attribute. Deploy, complete verification in Search Console, and submit `sitemap.xml`. Domain properties use DNS verification. [Search Console ownership verification](https://support.google.com/webmasters/answer/9008080)
+
+Run `npx playwright test tests/e2e/seo.spec.ts` after building to check the exported HTML, crawl files, internal links, status codes, and generated redirect rules. See the [SEO audit](docs/seo-audit.md) for the production baseline and post-deploy checks.
+
 ## Implementation plan and status
 
 1. Create a static Next.js app with Tailwind, shadcn/ui button styles, and a shared light and dark theme.
@@ -53,11 +61,11 @@ Playwright serves the production export on port 4173. Use `npm run preview` to s
 
 ## Architecture
 
-- `src/app` contains static routes and page metadata. `src/tools/catalog.ts` provides the registry for homepage cards and tool URLs.
+- `src/app` contains the static routes. `src/lib/seo.ts` defines the canonical origin and page metadata. `src/tools/catalog.ts` provides the registry for the homepage, tool directory, and tool URLs.
 - The public site includes `/privacy/`, `/about/`, and a `/guides/` library. Guide content and its tool links live in `src/lib/guides.ts`. Each guide is built as a separate static page.
 - `src/components/workbench.tsx` manages selected files, previews, job progress, cancellation, and result downloads. `src/tools/workspaces.tsx` pairs each tool with its settings and worker.
 - The PDF workers lazy-load `pdf-lib`. The split tool also loads `fflate` to package PDFs into a ZIP. Image workers use `OffscreenCanvas` for raster operations and browser-native encoding. Progress and errors share a typed message format.
-- To add a tool, register its metadata and icon, implement its settings and processing module, and connect its worker in the workspace registry. The homepage card and static route use the tool metadata.
+- To add a tool, register it in the catalog, add its icon, metadata, and instructions in `src/tools/guide-content.ts`, then connect its worker and settings. The static route, directory, sitemap, and Netlify redirects pick up the catalog entry.
 
 File objects and results stay in memory for the active workspace. Preview and download URLs are revoked when replaced or unmounted. A worker is terminated after completion or cancellation. The theme preference uses local storage. There is no server processing, telemetry, account system, or persistent file storage. The native browser encoders cover this milestone without additional WebAssembly codecs.
 
