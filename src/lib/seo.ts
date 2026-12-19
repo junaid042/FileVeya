@@ -22,7 +22,7 @@ type PageSeo = {
 export const sitePages = {
   home: {
     path: "/",
-    title: "Free Online PDF & Image Tools (No Uploads) | FileVeya",
+    title: "Free Online PDF & Image Tools – Merge & Resize | FileVeya",
     description: "Merge, split, and reorder PDFs. Resize, compress, and convert images. FileVeya runs in your browser and keeps files on your device. No account needed.",
   },
   tools: {
