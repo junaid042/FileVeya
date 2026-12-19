@@ -317,9 +317,14 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .privacy-points svg { width: 17px; color: var(--accent); }
 
 .tool-page { max-width: 850px; padding-block: 32px 68px; }
-.back-link, .workbench-privacy { display: flex; align-items: center; justify-content: center; gap: 8px; color: var(--secondary); font-size: 13px; font-weight: 650; }
-.back-link { width: fit-content; }
-.back-link:hover { color: var(--accent); }
+.workbench-privacy { display: flex; align-items: center; justify-content: center; gap: 8px; color: var(--secondary); font-size: 13px; font-weight: 650; }
+.breadcrumbs { color: var(--secondary); font-size: 13px; font-weight: 650; }
+.breadcrumbs ol { display: flex; flex-wrap: wrap; gap: 5px 8px; }
+.breadcrumbs li { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.breadcrumbs li > svg { flex: none; }
+.breadcrumbs a { text-decoration: underline; text-underline-offset: .2em; }
+.breadcrumbs a:hover { color: var(--accent); }
+.breadcrumbs [aria-current="page"] { overflow-wrap: anywhere; }
 .tool-heading { display: grid; justify-items: center; text-align: center; gap: 8px; margin-block: 12px 26px; }
 .tool-heading .tool-icon { width: 52px; height: 52px; }
 .tool-heading h1 { font-size: clamp(2.15rem, 5.5vw, 3.5rem); line-height: 1.12; font-weight: 800; letter-spacing: -.062em; }

@@ -8,7 +8,7 @@ import { ThemeProvider, useTheme } from "next-themes";
 import { Button } from "@/components/ui/button";
 
 const navigation = [
-  { href: "/#tools", label: "Tools" },
+  { href: "/tools/", label: "Tools" },
   { href: "/guides/", label: "Guides" },
   { href: "/about/", label: "About" },
   { href: "/privacy/", label: "Privacy" },

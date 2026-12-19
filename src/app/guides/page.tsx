@@ -9,7 +9,7 @@ export const metadata = pageMetadata(sitePages.guides);
 
 export default function GuidesPage() {
   return (
-    <ContentPage title={title} description={description}>
+    <ContentPage title={title} description={description} breadcrumbs={[{ name: "Guides", path: sitePages.guides.path }]}>
       <ul className="guide-list" role="list">
         {guideIds.map((id) => {
           const guide = guides[id];

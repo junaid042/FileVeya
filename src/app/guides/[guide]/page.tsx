@@ -5,8 +5,8 @@ import { ContentIndex } from "@/components/content-index";
 import { ContentPage } from "@/components/content-page";
 import { GuideCover } from "@/components/guide-cover";
 import { Button } from "@/components/ui/button";
-import { guideIds, guides, isGuideId, type Guide } from "@/lib/guides";
-import { guideMetadata } from "@/lib/seo";
+import { guideHref, guideIds, guides, isGuideId, type Guide } from "@/lib/guides";
+import { guideMetadata, sitePages } from "@/lib/seo";
 import { toolHref, tools } from "@/tools/catalog";
 
 type Props = { params: Promise<{ guide: string }> };
@@ -30,7 +30,7 @@ export default async function GuidePage({ params }: Props) {
 
   return (
     <ContentPage title={article.title} description={article.description}
-      back={{ href: "/guides/", label: "All guides" }}
+      breadcrumbs={[{ name: "Guides", path: sitePages.guides.path }, { name: article.title, path: guideHref(guide) }]}
       visual={<GuideCover id={guide} />}
       actions={<Button asChild><a href={toolHref(article.tool)}>Open {tools[article.tool].name} <ArrowRight aria-hidden="true" /></a></Button>}>
       <div className="content-layout guide-reading-layout">

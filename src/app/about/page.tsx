@@ -25,8 +25,9 @@ function FileWorkflow() {
 export default function AboutPage() {
   return (
     <ContentPage title={title} description="Free, open-source PDF and image tools for everyday file work."
+      breadcrumbs={[{ name: "About", path: sitePages.about.path }]}
       visual={<FileWorkflow />}
-      actions={<Button asChild><Link href="/#tools">Explore tools <ArrowRight aria-hidden="true" /></Link></Button>}>
+      actions={<Button asChild><Link href={sitePages.tools.path}>Explore PDF and image tools <ArrowRight aria-hidden="true" /></Link></Button>}>
       <div className="about-panels">
         <section className="content-panel content-prose" aria-labelledby="about-workflows">
           <div className="content-section-heading">

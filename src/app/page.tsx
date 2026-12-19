@@ -2,18 +2,26 @@ import { ArrowDown, ArrowRight, Braces, FileText, Image as ImageIcon, LockKeyhol
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { ToolGrid } from "@/components/tool-grid";
-import { pageMetadata, sitePages } from "@/lib/seo";
+import { JsonLd } from "@/components/json-ld";
+import { absoluteUrl, pageMetadata, siteName, sitePages } from "@/lib/seo";
 
 export const metadata = pageMetadata(sitePages.home);
 
 export default function Home() {
   return (
     <main id="main">
+      <JsonLd data={{
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        name: siteName,
+        url: absoluteUrl("/"),
+        inLanguage: "en",
+      }} />
       <section className="hero">
         <div className="shell hero-layout">
           <div className="hero-copy">
             <div className="eyebrow"><ShieldCheck size={15} aria-hidden="true" /> Private by design</div>
-            <h1>Simple tools. <br /><em>Private files.</em></h1>
+            <h1>PDF and image tools. <br /><em>Private files.</em></h1>
             <p>Work with PDFs and images right in your browser. Your files stay on your device.</p>
             <Button asChild size="lg"><a href="#tools">Explore tools <ArrowDown aria-hidden="true" /></a></Button>
           </div>

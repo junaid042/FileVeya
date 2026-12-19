@@ -1,5 +1,5 @@
 .content-page { padding-block: 34px 66px; }
-.content-back { margin-bottom: 3px; }
+.content-page > .breadcrumbs { margin-bottom: 10px; }
 .content-heading {
   padding-block: 10px 32px;
   border-bottom: 1px solid var(--border);

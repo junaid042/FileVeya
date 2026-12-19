@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { ArrowLeft, ShieldCheck } from "lucide-react";
+import { ShieldCheck } from "lucide-react";
 import { notFound } from "next/navigation";
-import { isToolId, toolIds, tools, type ToolId } from "@/tools/catalog";
+import { isToolId, toolHref, toolIds, tools, type ToolId } from "@/tools/catalog";
+import { Breadcrumbs } from "@/components/breadcrumbs";
 import { ToolIcon } from "@/components/tool-icon";
 import { Workbench } from "@/components/workbench";
 import { ImageStudio } from "@/tools/image/image-studio";
 import { guideForTool, guideHref, guides } from "@/lib/guides";
-import { toolMetadata } from "@/lib/seo";
+import { sitePages, toolMetadata } from "@/lib/seo";
 import "../../image-studio.css";
 
 type Props = { params: Promise<{ tool: string }> };
@@ -41,11 +41,12 @@ function ToolGuide({ tool }: { tool: ToolId }) {
 export default async function ToolPage({ params }: Props) {
   const { tool } = await params;
   if (!isToolId(tool)) notFound();
+  const breadcrumbs = <Breadcrumbs trail={[{ name: "Tools", path: sitePages.tools.path }, { name: tools[tool].name, path: toolHref(tool) }]} />;
 
   if (tool === "resize-image" || tool === "crop-rotate-image") {
     return (
       <main id="main" className="studio-page">
-        <Link className="back-link" href="/#tools"><ArrowLeft size={16} aria-hidden="true" /> All tools</Link>
+        {breadcrumbs}
         <div className="studio-page-heading">
           <ToolIcon id={tool} />
           <div><h1>{tools[tool].name}</h1><p>{tools[tool].description}</p></div>
@@ -58,7 +59,7 @@ export default async function ToolPage({ params }: Props) {
 
   return (
     <main id="main" className="shell tool-page">
-      <Link className="back-link" href="/#tools"><ArrowLeft size={16} aria-hidden="true" /> All tools</Link>
+      {breadcrumbs}
       <div className="tool-heading">
         <ToolIcon id={tool} />
         <h1>{tools[tool].name}</h1>

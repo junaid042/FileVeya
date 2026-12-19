@@ -28,7 +28,8 @@ function PrivacySummary() {
 
 export default function PrivacyPage() {
   return (
-    <ContentPage title={title} description="Your PDFs and images stay on your device while FileVeya processes them." visual={<PrivacySummary />}>
+    <ContentPage title={title} description="Your PDFs and images stay on your device while FileVeya processes them."
+      breadcrumbs={[{ name: title, path: sitePages.privacy.path }]} visual={<PrivacySummary />}>
       <div className="content-layout privacy-content">
         <aside className="content-aside"><ContentIndex entries={topics} /></aside>
         <div className="content-stack">

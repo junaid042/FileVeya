@@ -1,20 +1,19 @@
-import { ArrowLeft } from "lucide-react";
-import Link from "next/link";
 import type { ReactNode } from "react";
+import { Breadcrumbs, type Breadcrumb } from "@/components/breadcrumbs";
 
-export function ContentPage({ title, description, back, visual, actions, children }: {
+export function ContentPage({ title, description, breadcrumbs, visual, actions, children }: {
   title: string;
   description: string;
-  back?: { href: string; label: string };
+  breadcrumbs: readonly Breadcrumb[];
   visual?: ReactNode;
   actions?: ReactNode;
   children: ReactNode;
 }) {
   return (
     <main id="main" className="content-page shell">
+      <Breadcrumbs trail={breadcrumbs} />
       <header className={`content-heading${visual ? " content-heading-split" : ""}`}>
         <div className="content-heading-copy">
-          {back && <Link className="back-link content-back" href={back.href}><ArrowLeft size={16} aria-hidden="true" /> {back.label}</Link>}
           <h1>{title}</h1>
           <p>{description}</p>
           {actions && <div className="content-actions">{actions}</div>}

@@ -20,7 +20,8 @@ const categories = [
 
 export default function ToolsPage() {
   return (
-    <ContentPage title="PDF and Image Tools" description="Choose a free tool to process files in your browser.">
+    <ContentPage title="PDF and Image Tools" description="Choose a free tool to process files in your browser."
+      breadcrumbs={[{ name: "Tools", path: sitePages.tools.path }]}>
       {categories.map(({ name, id, description }) => (
         <section className="tool-directory-section content-prose" key={id} aria-labelledby={id}>
           <h2 id={id}>{name} tools</h2>

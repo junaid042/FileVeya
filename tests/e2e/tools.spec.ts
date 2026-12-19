@@ -40,7 +40,7 @@ async function download(page: Page) {
 test("homepage filters, persists theme, and fits a mobile viewport", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Simple tools. Private files.");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("PDF and image tools. Private files.");
   await expect(page.locator("#tools .tool-card")).toHaveCount(10);
   await page.getByRole("button", { name: "PDF", exact: true }).click();
   await expect(page.getByRole("link", { name: /Merge PDFs/ })).toBeVisible();
